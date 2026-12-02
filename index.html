@@ -49,7 +49,12 @@ small{display:block;font-size:.62em;opacity:.85;margin-top:2px;font-family:'Galm
 /* ---------- stage ---------- */
 .stagewrap{position:relative;border:5px solid var(--ink);outline:4px solid var(--wood3);margin:4px 4px 0}
 #stage{width:100%}
-.skip{position:absolute;top:6px;right:6px;z-index:5;font-size:13px;padding:4px 9px;background:var(--wood3);color:var(--cream);border:3px solid var(--ink);cursor:pointer;display:none;line-height:1.1}
+.slide{position:absolute;right:3%;top:5%;width:56%;background:#fffaf0;border:4px solid var(--ink);box-shadow:6px 7px 0 rgba(0,0,0,.35);padding:5px 5px 4px;transform:rotate(1.2deg) scale(.5);opacity:0;transition:transform .28s cubic-bezier(.3,1.6,.5,1),opacity .2s;pointer-events:none;z-index:4}
+.slide.on{opacity:1;transform:rotate(1.2deg) scale(1)}
+.slide::before{content:'';position:absolute;top:-11px;left:50%;width:60px;height:17px;margin-left:-30px;background:rgba(255,211,77,.85);transform:rotate(-4deg);border:2px solid rgba(0,0,0,.18)}
+.slide canvas{width:100%;display:block;border:2px solid var(--ink)}
+.scap{text-align:center;font-size:12px;color:var(--ink);line-height:1.2;margin-top:4px}.scap small{color:#8b5a2b;font-size:.85em}
+.skip{position:absolute;bottom:6px;right:6px;z-index:5;font-size:13px;padding:4px 9px;background:var(--wood3);color:var(--cream);border:3px solid var(--ink);cursor:pointer;display:none;line-height:1.1}
 .spots{position:absolute;inset:0;display:none}
 .spot{position:absolute;background:transparent;border:none;cursor:pointer}
 .spot .lab{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;background:rgba(43,29,20,.9);color:var(--cream);border:2px solid var(--cream);font-size:12px;padding:2px 7px;line-height:1.1}
@@ -133,7 +138,8 @@ small{display:block;font-size:.62em;opacity:.85;margin-top:2px;font-family:'Galm
   .panel::after{content:'⌨️ Space: NEXT 다음 · 1~9: CHOOSE 고르기';position:absolute;right:4px;bottom:-30px;font-size:13px;color:var(--cream);opacity:.6}
   .hud .title{font-size:19px}.hud button{font-size:13px;min-width:74px}
   .gifts{font-size:15px}.gifts img{width:28px;height:28px}.dexbtn{font-size:15px}
-  .skip{font-size:15px;padding:6px 12px;top:10px;right:10px}
+  .skip{font-size:15px;padding:6px 12px;bottom:10px;right:10px}
+  .scap{font-size:16px}
   .spot .lab{font-size:16px;padding:3px 10px;border-width:3px}
   .nametag{font-size:16px;top:-18px}
   .card img{width:130px;height:130px}.card .cw{font-size:40px}.card .cm{font-size:20px}
@@ -160,7 +166,7 @@ small{display:block;font-size:.62em;opacity:.85;margin-top:2px;font-family:'Galm
     <input id="nameInput" maxlength="12" placeholder="Your name · 이름을 입력하세요" autocomplete="off">
     <button class="btn big" id="startBtn">GAME START!<small>게임 시작</small></button>
     <button class="btn brown" id="contBtn" style="display:none"></button>
-    <div class="note">A Christmas English Adventure · 크리스마스 영어 탐험 (약 25분)</div>
+    <div class="note">A Christmas English Adventure · 크리스마스 영어 탐험</div>
   </div>
 </section>
 <div id="app">
@@ -176,6 +182,7 @@ small{display:block;font-size:.62em;opacity:.85;margin-top:2px;font-family:'Galm
     </div>
     <div class="stagewrap" id="stageWrap">
       <canvas id="stage" width="320" height="240"></canvas>
+      <div class="slide" id="slide"><canvas id="slideCv" width="128" height="84"></canvas><div class="scap" id="scap"></div></div>
       <button class="skip" id="skipBtn">SKIP ▶▶<small>건너뛰기</small></button>
       <div class="spots" id="spots"></div>
       <div class="overlay" id="overlay"></div>
@@ -285,6 +292,15 @@ fireplace:["NNNNNNNNNNNNNNNN",".eeeeeeeeeeeeee.",".eekkkkkkkkkkee.",".eekkkkkkkk
 });
 SWAP.holidays=['card',{r:'B'}];
 
+const RUD_GRID=["N....................N", "N....................N", "NN...N..........N...NN", "NN..NN..........NN..NN", ".NNNNN..N....N..NNNNN.", ".NNNNN.NN....NN.NNNNN.", "...NNNNNN....NNNNNN...", "....NNNNNN..NNNNNN....", "....NNNNNN..NNNNNN....", ".bbbb.NNNNbbNNNN.bbbb.", ".bbbbbbbbbbbbbbbbbbbb.", ".bllbbbbbbbbbbbbbbllb.", ".bllbbbbbbbbbbbbbbllb.", "..bbbbbbbbbbbbbbbbbb..", "....bbbbkbbbbkbbbb....", "....bbbbkbbbbkbbbb....", "....bbbbbbbbbbbbbb....", "....bbbbbbbbbbbbbb....", "...bbbllllllllllbbb...", "..bbbllrrrrrrrrllbbb..", ".bbbllrrrrrrrrrrllbbb.", ".bbllrrrrrrrrrrrrllbb.", ".llllrrrrrrrrrrrrllll.", ".llllrrrrrrrrrrrrllll.", "..llllrrrrrrrrrrllll..", "...lllllrrrrrrlllll...", ".....llllllllllll.....", ".......llllllll......."];
+const RUD_BODY=["......rrrrrrrrrr......", ".....bbbbbyybbbbb.....", "....bbbbllllllbbbb....", "...bbbbbllllllbbbbb...", "..bbbbbbllllllbbbbbb..", "..bb.bbbllllllbbb.bb..", "..NN.bbbllllllbbb.NN..", ".....bbbbllllbbbb.....", ".....bbbbbbbbbbbb.....", ".....bbbb....bbbb.....", ".....bbbb....bbbb.....", ".....NNNN....NNNN....."];
+const RUD_COL={N:'#5c3a1e',b:'#b5774a',l:'#f2d3ae',r:'#d83a3a',k:'#1a1a1a',y:'#ffd34d'};
+function rudHead(s=1,mode=''){const g=RUD_GRID.map((row,j)=>mode==='blink'&&j===14?row.replace(/k/g,'b'):row);const cv=document.createElement('canvas');cv.width=22*s;cv.height=28*s+2*s;const x=cv.getContext('2d');
+  g.forEach((row,j)=>{for(let i=0;i<22;i++){const ch=row[i];if(ch==='.')continue;x.fillStyle=RUD_COL[ch];x.fillRect(i*s,j*s,s,s)}});return cv}
+SPR.reindeer=RUD_GRID.map(r=>r.replace(/N/g,'N').replace(/b/g,'m').replace(/l/g,'w').replace(/k/g,'k'));
+function rudBody(s=1,mode=''){const g=RUD_GRID.concat(RUD_BODY).map((row,j)=>mode==='blink'&&j===14?row.replace(/k/g,'b'):row);const cv=document.createElement('canvas');cv.width=22*s;cv.height=g.length*s+s;const x=cv.getContext('2d');
+  g.forEach((row,j)=>{for(let i=0;i<22;i++){const ch=row[i];if(ch==='.')continue;x.fillStyle=RUD_COL[ch];x.fillRect(i*s,j*s,s,s)}});return cv}
+
 /* =========================================================
    그림 엔진 (픽셀아트를 코드로 그려요)
    ========================================================= */
@@ -305,7 +321,9 @@ function gradBG(c,W,stops,y0,y1){const h=y1-y0;const img=c.createImageData(W,h);
 function glow(c,x,y,r,rgb,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${rgb},1)`);g.addColorStop(1,`rgba(${rgb},0)`);c.globalAlpha=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=1}
 function addOutline(cv,col=INK){const x=cv.getContext('2d'),w=cv.width,h=cv.height;const s=x.getImageData(0,0,w,h).data;const out=x.getImageData(0,0,w,h);const o=out.data;const[r,g,b]=hex(col);
   const A=(i,j)=>(i<0||j<0||i>=w||j>=h)?0:s[(j*w+i)*4+3];
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(A(i,j)>100)continue;if(A(i-1,j)>100||A(i+1,j)>100||A(i,j-1)>100||A(i,j+1)>100){const p=(j*w+i)*4;o[p]=r;o[p+1]=g;o[p+2]=b;o[p+3]=255}}
+  const P=(i,j)=>(j*w+i)*4;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(A(i,j)>100)continue;let n=-1;for(const[dx,dy]of[[0,1],[0,-1],[-1,0],[1,0]])if(A(i+dx,j+dy)>100){n=P(i+dx,j+dy);break}
+    if(n>=0){const p=P(i,j);o[p]=Math.round(s[n]*.3+r*.55);o[p+1]=Math.round(s[n+1]*.3+g*.55);o[p+2]=Math.round(s[n+2]*.3+b*.55);o[p+3]=255}}
   x.putImageData(out,0,0)}
 function build(w,h,fn,ol=true){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');fn(x);if(ol)addOutline(cv);return cv}
 function blit(c,cv,x,y,s=1,flip=false){c.save();if(flip){c.translate(Math.round(x)+cv.width*s,Math.round(y));c.scale(-1,1);c.drawImage(cv,0,0,cv.width*s,cv.height*s)}else c.drawImage(cv,Math.round(x),Math.round(y),cv.width*s,cv.height*s);c.restore()}
@@ -315,7 +333,7 @@ function blitB(c,cv,cx,by,s=1,flip=false){blit(c,cv,cx-cv.width*s/2,by-cv.height
 function eye(c,x,y,mode){
   if(mode==='blink'){R(c,x,y+4,4,1,INK);return}
   if(mode==='happy'){R(c,x,y+4,1,1,INK);R(c,x+1,y+3,2,1,INK);R(c,x+3,y+4,1,1,INK);return}
-  R(c,x+1,y,2,6,INK);R(c,x,y+1,4,4,INK);R(c,x+1,y+1,1,2,'#fff');R(c,x+2,y+4,1,1,'#8fc3ff')}
+  R(c,x,y,4,4,INK);R(c,x+1,y-1,2,1,INK);R(c,x,y+4,4,1,'#6b4423');R(c,x+1,y+5,2,1,'#8b5a2b');R(c,x+1,y+1,2,2,'#fff');R(c,x+3,y+4,1,1,'#ffe9c9')}
 function hairCap(c,X,Y,col,colD,colL){
   ell(c,X,Y-3,19,15,col,-1e9,Y-5);
   ell(c,X+6,Y-3,13,14,colD,-1e9,Y-13);ell(c,X,Y-3,17,14,col,-1e9,Y-14);
@@ -330,6 +348,7 @@ function chibi(o,mode){return build(62,88,c=>{
   for(let y=oy+36;y<=oy+58;y++){const k=(y-oy-36)/22;const hw=Math.round(11+k*4);R(c,X-hw,y,hw*2,1,o.top);R(c,X+hw-4,y,4,1,o.topD)}
   if(o.skirt)for(let y=oy+48;y<=oy+63;y++){const k=(y-oy-48)/15;const hw=Math.round(14+k*5);R(c,X-hw,y,hw*2,1,y>=oy+62?o.skirtD:o.skirt);R(c,X+hw-5,y,5,1,o.skirtD)}
   if(o.body)o.body(c,X,oy);
+  R(c,X-11,oy+37,22,3,o.topD);
   ell(c,X-15,oy+46,4,7,o.top);ell(c,X+15,oy+46,4,7,o.topD);
   ell(c,X-16,oy+53,3,3,skin);ell(c,X+16,oy+53,3,3,skinD);
   if(o.ears)o.ears(c,X,Y,skin);else{ell(c,X-18,Y+3,3,4,skinD);ell(c,X+18,Y+3,3,4,skinD)}
@@ -337,9 +356,11 @@ function chibi(o,mode){return build(62,88,c=>{
   if(o.hair)o.hair(c,X,Y);
   const em=mode==='blink'?'blink':(o.eyes||'');eye(c,X-10,Y,em);eye(c,X+6,Y,em);
   ell(c,X-13,Y+7,3,1.5,'#f6a0a6');ell(c,X+13,Y+7,3,1.5,'#f6a0a6');
-  if(o.mouth==='open'){R(c,X-2,Y+8,5,1,INK);R(c,X-2,Y+9,5,2,'#c0392b');R(c,X-1,Y+11,3,1,INK);R(c,X-1,Y+10,3,1,'#f08f8f')}
+  if(mode==='talk'&&o.mouth!=='none'){R(c,X-2,Y+8,5,1,INK);R(c,X-3,Y+9,7,3,'#9e2430');R(c,X-1,Y+11,3,1,'#f08f8f');R(c,X-2,Y+12,5,1,INK)}
+  else if(o.mouth==='open'){R(c,X-2,Y+8,5,1,INK);R(c,X-2,Y+9,5,2,'#c0392b');R(c,X-1,Y+11,3,1,INK);R(c,X-1,Y+10,3,1,'#f08f8f')}
   else if(o.mouth!=='none'){R(c,X-3,Y+8,1,1,INK);R(c,X-2,Y+9,4,1,INK);R(c,X+2,Y+8,1,1,INK)}
   if(o.face)o.face(c,X,Y);
+  if(mode==='talk'&&o.mouth==='none'){R(c,X-3,Y+11,6,3,'#7a2020');R(c,X-2,Y+13,4,1,'#f08f8f')}
   if(o.hat)o.hat(c,X,Y);
 })}
 const CHARS={
@@ -365,7 +386,7 @@ const CHARS={
   body(c,X,oy){R(c,X-6,oy+37,12,4,'#d83a3a');fringe(c,X-3,oy+41,6,5,'#d83a3a');[oy+46,oy+52].forEach(y=>{R(c,X-6,y,2,2,'#c9962a');R(c,X+4,y,2,2,'#c9962a')})},
   hair(c,X,Y){R(c,X-19,Y-8,4,11,'#6b4423');R(c,X+15,Y-8,4,11,'#5c3a1e')},
   face(c,X,Y){ell(c,X,Y+5,2.5,2,'#f08f80');R(c,X-2,Y+11,5,2,'#c0392b');ell(c,X-6,Y+8,6,3,'#6b4423');ell(c,X+6,Y+8,6,3,'#6b4423');R(c,X-11,Y+7,2,1,'#8b5a2b')},
-  hat(c,X,Y){R(c,X-15,Y-13,30,7,'#fffaf0');R(c,X-15,Y-7,30,1,'#e5dccb');ell(c,X-9,Y-19,8,7,'#fffaf0');ell(c,X+9,Y-19,8,7,'#f1ece4');ell(c,X,Y-23,10,9,'#fffaf0');R(c,X-3,Y-18,1,5,'#e5dccb');R(c,X+5,Y-17,1,4,'#e5dccb');R(c,X-6,Y-28,4,1,'#fff')}},
+  hat(c,X,Y){R(c,X-15,Y-13,30,7,'#fffaf0');R(c,X-15,Y-7,30,1,'#e5dccb');ell(c,X-9,Y-19,8,7,'#fffaf0');ell(c,X+9,Y-19,8,7,'#f1ece4');ell(c,X,Y-23,10,9,'#fffaf0');R(c,X-6,Y-28,4,1,'#fff')}},
  postman:{top:'#4a7fc9',topD:'#335f9e',legs:'#1f3a66',shoe:'#1e1410',
   body(c,X,oy){for(let i=0;i<22;i++)R(c,X-12+i,oy+37+i*.9,3,1,'#8b5a2b');R(c,X+5,oy+52,14,11,'#8b5a2b');R(c,X+5,oy+52,14,4,'#6b4423');R(c,X+11,oy+55,2,2,'#ffd34d');R(c,X+8,oy+49,7,4,'#fffaf0');R(c,X+9,oy+50,3,1,'#d83a3a');R(c,X-6,oy+45,2,2,'#ffd34d')},
   hair(c,X,Y){R(c,X-19,Y-8,4,10,'#6b4423');R(c,X+15,Y-8,4,10,'#5c3a1e')},
@@ -389,7 +410,7 @@ function rudolphFront(mode){return build(66,92,c=>{const X=33,oy=16,Y=oy+24,b='#
   eye(c,X-10,Y-5,mode==='blink'?'blink':'');eye(c,X+6,Y-5,mode==='blink'?'blink':'');
   ell(c,X-13,Y+3,3,1.5,'#f29a9a');ell(c,X+13,Y+3,3,1.5,'#f29a9a');
   ell(c,X,Y+4,5,4,'#e53b3b');R(c,X-3,Y+2,2,1,'#fff');R(c,X-3,Y+3,1,1,'#ffb0b0');
-  R(c,X-2,Y+10,1,1,INK);R(c,X-1,Y+11,3,1,INK);R(c,X+2,Y+10,1,1,INK)})}
+  if(mode==='talk'){R(c,X-3,Y+10,6,3,'#9e2430');R(c,X-2,Y+12,4,1,'#f08f8f')}else{R(c,X-2,Y+10,1,1,INK);R(c,X-1,Y+11,3,1,INK);R(c,X+2,Y+10,1,1,INK)}})}
 function rudolphSide(fr){return build(66,52,c=>{const b='#9b6a43',bd='#7a4f2e',bl='#ecd2ad',an='#6b4423';const lo=fr?3:0;
   ell(c,8,25,4,3,'#fffaf0');
   [[12,-lo],[20,lo],[32,-lo],[40,lo]].forEach(([x,d],i)=>{R(c,x+d,31,4,13,i%2?b:bd);R(c,x+d,42,4,3,'#3b2414')});
@@ -497,6 +518,48 @@ function moon(c,x,y,r){ell(c,x,y,r,r,'#fff3c4');ell(c,x+r*.25,y+r*.2,r*.25,r*.2,
 function bubble(c,x,y,txt){R(c,x,y,22,16,INK);R(c,x+1,y+1,20,14,'#fff');R(c,x+4,y+16,4,3,INK);R(c,x+5,y+15,2,3,'#fff');
   R(c,x+6,y+3,3,7,'#d83a3a');R(c,x+6,y+11,3,2,'#d83a3a');R(c,x+12,y+3,5,2,'#d83a3a');R(c,x+15,y+4,2,3,'#d83a3a');R(c,x+13,y+7,3,2,'#d83a3a');R(c,x+13,y+11,3,2,'#d83a3a')}
 
+function dust(c,t,x0,y0,w,h,n=14,col='255,230,180'){for(let i=0;i<n;i++){const x=x0+((i*53+t*(4+i%3))%w),y=y0+((i*37+Math.sin(t*.7+i)*8+h)%h);c.globalAlpha=.25+.25*Math.sin(t*2+i);c.fillStyle=`rgb(${col})`;c.fillRect(Math.round(x),Math.round(y),1,1);c.globalAlpha=1}}
+function beam(c,wx,wy,ww,wh,dx,fy,col='170,200,255',a=.06){c.save();c.globalAlpha=a;c.fillStyle=`rgb(${col})`;c.beginPath();c.moveTo(wx,wy+wh);c.lineTo(wx+ww,wy+wh);c.lineTo(wx+ww+dx+ww*.6,fy);c.lineTo(wx+dx-ww*.2,fy);c.closePath();c.fill();c.restore()}
+function fgSnow(c,W=320,H=240){ell(c,-6,H+6,46,18,'#e6eef7');ell(c,-8,H+8,40,14,'#f6f9fc');ell(c,W+8,H+4,52,20,'#e6eef7');ell(c,W+10,H+7,46,16,'#f6f9fc');for(let i=0;i<8;i++)R(c,(i*41)%W<30||(i*41)%W>W-40?(i*41)%W:4+i,H-8+i%5,1,1,'#fff')}
+
+/* ---------- 귀여운 루돌프 (k = 크기 배율) ---------- */
+function rudolphCute(k=1,mode=''){const W=Math.round(66*k),H=Math.round(90*k);return build(W,H,c=>{
+  const X=33,E=(x,y,rx,ry,col)=>ell(c,x*k,y*k,Math.max(.5,rx*k),Math.max(.5,ry*k),col),Q=(x,y,w,h,col)=>R(c,x*k,y*k,Math.max(1,w*k),Math.max(1,h*k),col);
+  const b='#a8714a',bd='#8a5a38',bl='#f6e3c6',an='#d9a066',anD='#b97f48';
+  const horn=(pts)=>{for(let i=0;i<pts.length-1;i++){const[a1,b1]=pts[i],[a2,b2]=pts[i+1];for(let s=0;s<=1;s+=.08)E(a1+(a2-a1)*s,b1+(b2-b1)*s,1.7,1.7,an)}const[ex,ey]=pts[pts.length-1];E(ex,ey,2.1,2.1,an)};
+  horn([[X-9,22],[X-12,12],[X-14,4]]);horn([[X-12,13],[X-19,9],[X-21,5]]);horn([[X-11,17],[X-5,10]]);
+  horn([[X+9,22],[X+12,12],[X+14,4]]);horn([[X+12,13],[X+19,9],[X+21,5]]);horn([[X+11,17],[X+5,10]]);
+  E(X+14,4,.9,.9,'#f3c48c');E(X-14,4,.9,.9,'#f3c48c');
+  E(X-6,80,4.6,4.4,bd);E(X+6,80,4.6,4.4,bd);E(X-6,83,4.2,2,'#5c3a24');E(X+6,83,4.2,2,'#5c3a24');
+  E(X,67,14,13,bd);E(X-1,66,13,12,b);E(X,70,8.5,8.5,bl);
+  for(let i=-6;i<=6;i+=3)E(X+i,62+Math.abs(i)*.2,1.6,2.2,bl);
+  E(X-13,65,3.8,5.5,bd);E(X+13,65,3.8,5.5,bd);E(X-13,70,3.2,1.8,'#5c3a24');E(X+13,70,3.2,1.8,'#5c3a24');
+  Q(X-12,52,24,6,'#e04848');Q(X-12,56,24,1,'#b8323a');Q(X+5,56,6,12,'#e04848');Q(X+5,66,6,2,'#ffffff');Q(X-12,53,24,1,'#ff7a7a');
+  E(X-2,60,3.4,3.4,'#ffd34d');E(X-3,59,1.2,1.2,'#fff6c8');Q(X-3,61.5,2,1,'#c9962a');
+  E(X-22,28,8,4.2,bd);E(X-21,27,7,3.4,b);E(X-21,27.5,4.5,1.8,'#f7b1b8');E(X+22,28,8,4.2,bd);E(X+21,27,7,3.4,b);E(X+21,27.5,4.5,1.8,'#f7b1b8');
+  E(X+1.5,36,20.5,18,bd);E(X,34.5,20,17.5,b);
+  [[X-4,17],[X,16],[X+4,17]].forEach(([x,y])=>E(x,y,2.6,3,b));E(X,17,1,1.2,'#c48d63');
+  if(k>=1.5){E(X-8,24,6,3,'#b98159');E(X-10,23,2.5,1.2,'#c99168')}
+  E(X,48,12,7.6,bl);E(X+1,50,10.5,5,'#efd6b2');E(X,47.2,11.5,7,bl);
+  if(mode==='blink'){[X-10,X+10].forEach(x=>{for(let i=-3.6;i<=3.6;i+=.4){const y=38.5-Math.sqrt(Math.max(0,13-i*i))*0.75;Q(x+i,y,1,1.3,INK)}})}
+  else{[X-10,X+10].forEach(x=>{const y=37;E(x,y,4.5,5.6,INK);E(x,y+2.2,3.5,2.8,'#7a4a2a');E(x,y+3.2,2.4,1.6,'#b07646');E(x-1.5,y-2.2,1.9,2,'#fff');E(x+1.6,y+2.5,.9,.9,'#fff')})}
+  E(X-16,45.5,3.8,2.2,'#f7a0aa');E(X+16,45.5,3.8,2.2,'#f7a0aa');Q(X-17,44.5,1,1,'#ffd5da');Q(X+15,44.5,1,1,'#ffd5da');
+  E(X,44.6,5.6,4.6,'#b8222a');E(X,44,5.3,4.2,'#ee3b3b');E(X-2,42.6,1.8,1.2,'#fff');E(X+2.3,45.6,1,.7,'#ff8a8a');
+  if(mode==='talk'){E(X,51.5,3.2,2.6,INK);E(X,52.1,2.4,1.9,'#c0392b');E(X,53,1.6,.9,'#ff8fa3')}
+  else{Q(X-3,50.5,1,1,INK);Q(X-2,51.5,2,1,INK);Q(X,50.5,1,1,INK);Q(X+1,51.5,2,1,INK);Q(X+3,50.5,1,1,INK)}
+})}
+function rudolphSide(fr){return build(70,54,c=>{const b='#a8714a',bd='#8a5a38',bl='#f6e3c6',an='#d9a066';const lo=fr?3:0;
+  ell(c,9,27,4,3.5,'#fffaf0');
+  [[13,-lo],[20,lo],[31,-lo],[38,lo]].forEach(([x,d],i)=>{R(c,x+d,33,4,12,i%2?b:bd);ell(c,x+d+2,45,2.5,1.5,'#5c3a24')});
+  ell(c,25,30,15,10,bd);ell(c,24,29,14,9,b);ell(c,26,34,9,4,bl);
+  R(c,35,18,9,13,b);R(c,41,18,3,13,bd);
+  const h=(x1,y1,x2,y2)=>{for(let s=0;s<=1;s+=.1)ell(c,x1+(x2-x1)*s,y1+(y2-y1)*s,1.3,1.3,an);ell(c,x2,y2,1.6,1.6,an)};h(42,8,39,1);h(40,4,35,2);h(49,8,52,1);h(51,4,56,3);
+  ell(c,36,13,5,2.4,bd);ell(c,36,13,3,1.2,'#f7b1b8');
+  ell(c,48,15,12,10,bd);ell(c,47,14,11,9.5,b);ell(c,56,19,6.5,4.5,bl);
+  ell(c,62,17,3.4,3,'#ee3b3b');R(c,61,15,1,1,'#fff');
+  ell(c,49,13,2.6,3.4,INK);R(c,48,11,1,2,'#fff');R(c,50,15,1,1,'#fff');ell(c,52,19,2.4,1.4,'#f7a0aa');R(c,55,22,2,1,INK);
+  R(c,33,25,13,5,'#e04848');R(c,33,29,4,7,'#e04848');ell(c,43,31,2.5,2.5,'#ffd34d')})}
+
 /* =========================================================
    장면 (배경은 한 번 그려서 저장, 움직이는 것만 매번 그림)
    ========================================================= */
@@ -504,9 +567,9 @@ const TREES={};function getTree(h,o={}){const k=h+JSON.stringify(o);return TREES
 function placeTree(c,h,cx,by,o={}){const T=getTree(h,o);const x0=Math.round(cx-T.cv.width/2),y0=by-T.cv.height;blit(c,T.cv,x0,y0);
   let star=null;if(o.deco!==false){const s=getSpr('star');blit(c,s,cx-Math.floor(s.width/2),y0+2);star=[cx,y0+10]}
   return{lights:T.lights.map(([x,y])=>[x0+x,y0+y]),star}}
-const CHC={};function charSpr(n,b){const k=n+(b?'_b':'');if(!CHC[k])CHC[k]=n==='rudolph'?rudolphFront(b?'blink':''):chibi(CHARS[n],b?'blink':'');return CHC[k]}
-function drawChar(c,n,cx,by,t,ph=0,s=1,flip=false){const tt=t+ph;const blink=(tt%4.2)<.14;const up=Math.sin(tt*2.4)>.3?1:0;
-  ell(c,cx,by-1,15*s,3*s,'rgba(20,10,30,.22)');blitB(c,charSpr(n,blink),cx,by+4*s-up*s,s,flip)}
+const CHC={};function charSpr(n,v){v=v===true?'blink':(v||'');const k=n+'_'+v;if(!CHC[k])CHC[k]=n==='rudolph'?rudBody(2,v):n==='rudolphBig'?rudBody(5,v):n==='rudolphMini'?rudBody(1,v):chibi(CHARS[n],v);return CHC[k]}
+function drawChar(c,n,cx,by,t,ph=0,s=1,flip=false){const tt=t+ph;let v=(tt%4.2)<.14?'blink':'';if(S.talker===n&&S.typing&&Math.floor(t*9)%2)v='talk';const up=Math.sin(tt*2.4)>.3?1:0;
+  ell(c,cx,by-1,15*s,3*s,'rgba(20,10,30,.22)');blitB(c,charSpr(n,v),cx,by+4*s-up*s,s,flip)}
 let SLEIGH=null,RSIDE=[null,null],WREATHS={};
 function sleigh(){return SLEIGH||(SLEIGH=makeSleigh())}
 function rside(f){return RSIDE[f]||(RSIDE[f]=rudolphSide(f))}
@@ -535,6 +598,7 @@ const SCN={
    const x=((t*26)%(W+220))-120,y=62+Math.sin(t*1.6)*6;for(let i=1;i<16;i++)if(Math.sin(t*7+i)>-.4)R(c,x-i*5+8,y+30+Math.sin(t*4+i)*2,1,1,i%2?'#ffd34d':'#fff');
    blit(c,charSpr('santa',false),x+8,y-46);blit(c,sleigh(),x,y);blit(c,rside(Math.floor(t*6)%2),x+70,y-8);glow(c,x+70+59,y-8+14,10,'255,80,80',.5);
    warm(c,m.glows,t);m.lamps.forEach(([lx,ly])=>glow(c,lx,ly,26,'255,220,140',.45));lights(c,m.lights,t,2);lights(c,m.tree.lights,t,2,1);
+   if(W>380){drawChar(c,'santa',Math.round(W/2)-116,218,t);drawChar(c,'rudolph',Math.round(W/2)+116,218,t,.7);drawChar(c,'elf',Math.round(W/2)-158,222,t,1.4,1,true)}
    glow(c,m.tree.star[0],m.tree.star[1],18+2*Math.sin(t*3),'255,220,100',.55);smoke(c,m.smoke,t);
    snowfall(c,flakes('title'+W,W,H),t,dt,W,H);vignette(c,W,H,.45)}},
 
@@ -549,7 +613,7 @@ const SCN={
    drawBunting(c,0,10,160,22,16);drawBunting(c,160,22,320,10,16);
    Object.assign(m,{glows:glowsOf([far,a,b,d]),lights:[a,b,d].flatMap(h=>h.lights),smoke:[a,d].flatMap(h=>h.smoke),tree:tr});return m},
   fg(c,t,dt,m){drawStars(c,m.stars,t);glow(c,278,38,40,'255,240,190',.25);warm(c,m.glows,t);m.lamps.forEach(([x,y])=>glow(c,x,y,24,'255,220,140',.45));
-   lights(c,m.lights,t,2);lights(c,m.tree.lights,t,2,1);glow(c,m.tree.star[0],m.tree.star[1],18,'255,220,100',.55);smoke(c,m.smoke,t);snowfall(c,flakes('night'),t,dt,320,240);vignette(c,320,240)}},
+   lights(c,m.lights,t,2);lights(c,m.tree.lights,t,2,1);glow(c,m.tree.star[0],m.tree.star[1],18,'255,220,100',.55);smoke(c,m.smoke,t);fgSnow(c);snowfall(c,flakes('night'),t,dt,320,240);vignette(c,320,240)}},
 
  stuck:{bg(c,W,H){const m={};gradBG(c,W,[[0,'#2a2457'],[.4,'#6a4f9a'],[.75,'#d98aa8'],[1,'#f6c39a']],0,172);m.stars=starsArr(20,320,50,5);
    [[250,172,170,86],[120,172,150,70],[320,172,120,60]].forEach(([cx,by,w,h])=>{for(let i=0;i<h;i++){const hw=w/2*(i/h);R(c,cx-hw,by-h+i,hw*2,1,i<h*.32?'#f4f2fb':(cx-hw+hw*.6<cx?'#9384c0':'#8576b2'))}});
@@ -560,16 +624,19 @@ const SCN={
    Object.assign(m,{glows:hs.glows,lights:hs.lights,smoke:hs.smoke});return m},
   fg(c,t,dt,m){drawStars(c,m.stars,t);warm(c,m.glows,t);lights(c,m.lights,t,2);smoke(c,m.smoke,t);
    const sh=(t%1.8)<.45?Math.round(Math.sin(t*70)*1.5):0;blitB(c,sleigh(),150+sh,216);
-   drawChar(c,'santa',58,222,t);bubble(c,70+(Math.sin(t*8)>0?1:0),118);
+   drawChar(c,'santa',58,222,t);bubble(c,70+(Math.sin(t*8)>0?1:0),118);fgSnow(c);
    const dy=(t*20)%10;R(c,40,140+dy,2,3,'#7fc6ff');R(c,41,143+dy,1,1,'#7fc6ff');
    ell(c,266,214,18,3,'rgba(20,10,30,.2)');blitB(c,rside(0),266,218,1,true);glow(c,266-26,218-52+14,9,'255,80,80',.45);
    snowfall(c,flakes('stuck'),t,dt,320,240);vignette(c,320,240,.35)}},
 
- rudolph:{bg(c,W,H){const m={};gradBG(c,W,[[0,'#141d44'],[.6,'#2e3f7c'],[1,'#56689f']],0,240);m.stars=starsArr(40,320,120,9);snowGround(c,320,206,240,2);
+ rudolph:{bg(c,W,H){const m={};gradBG(c,W,[[0,'#6f8fd0'],[.6,'#a9bfea'],[1,'#d8e4f6']],0,240);m.stars=starsArr(40,320,120,9);snowGround(c,320,206,240,2);
    m.bok=Array.from({length:14},(_,i)=>[(i*53+20)%320,20+((i*37)%150),10+(i%4)*5,LCOL[i%5]]);return m},
   fg(c,t,dt,m){drawStars(c,m.stars,t);m.bok.forEach(([x,y,r,col],i)=>glow(c,x,y,r,col,.22+.15*Math.sin(t*1.5+i)));
-   const blink=(t%3.6)<.14,up=Math.sin(t*2.4)>.3?2:0;ell(c,160,236,46,6,'rgba(20,10,30,.25)');blitB(c,charSpr('rudolph',blink),160,244-up,2);
-   glow(c,160,148-up,22+3*Math.sin(t*5),'255,70,70',.35+.2*Math.sin(t*5));
+   const v=S.talker==='rudolph'&&S.typing&&Math.floor(t*9)%2?'talk':((t%3.6)<.16?'blink':''),up=Math.round((Math.sin(t*2.4)+1)*1.5),sq=Math.sin(t*2.4)>.6?1:0;
+   ell(c,160,236,40,6,'rgba(20,10,30,.18)');const sp=charSpr('rudolphBig',v);c.drawImage(sp,160-sp.width/2-sq,240-sp.height-up+sq,sp.width+sq*2,sp.height-sq);
+   const ny=240-sp.height-up+sq+22.5*5;glow(c,160,ny,18+4*Math.sin(t*5),'255,60,60',.22+.14*Math.sin(t*5));
+   for(let i=0;i<7;i++){const a=i/7*6.28+t*.4,r=104+Math.sin(t*2+i)*6;sparkle(c,160+Math.cos(a)*r,132+Math.sin(a)*r*.7,t*1.1+i,i%2?'#ffe98a':'#ffffff')}
+   for(let i=0;i<3;i++){const k=(t*.25+i/3)%1;c.globalAlpha=(1-k)*.8;heart(c,[46,276,70][i]+Math.sin(k*6+i)*8,200-k*150,'#ff8fa3');c.globalAlpha=1}
    snowfall(c,flakes('rud'),t,dt,320,240);vignette(c,320,240,.45)}},
 
  map:{bg(c,W,H){const m={};gradBG(c,W,[[0,'#d5e1ef'],[1,'#f3f7fb']],0,240);const rr=mkRand(4);for(let i=0;i<120;i++)ell(c,rr()*320,rr()*240,3+rr()*6,1,'#dbe5f0');for(let i=0;i<120;i++)R(c,rr()*320,rr()*240,1,1,'#fff');
@@ -590,7 +657,7 @@ const SCN={
   fg(c,t,dt,m){warm(c,m.glows,t);m.lamps.forEach(([x,y])=>glow(c,x,y,16,'255,220,140',.4));lights(c,m.lights,t,2);lights(c,m.tree.lights,t,2,1);glow(c,m.tree.star[0],m.tree.star[1],14,'255,220,100',.5);smoke(c,m.smoke,t);
    let p=S.mapPos||{x:160,y:176},flip=!!S.mapFlip,fr=0,bob=Math.sin(t*3)>.3?1:0;
    if(S.walk){const w=S.walk,k=Math.min(1,(performance.now()-w.t0)/w.dur);p={x:w.from.x+(w.to.x-w.from.x)*k,y:w.from.y+(w.to.y-w.from.y)*k};fr=Math.floor(t*10)%2;bob=fr;S.mapPos=p;if(k>=1){const cb=w.cb;S.walk=null;cb()}}
-   ell(c,p.x,p.y-1,12,2,'rgba(20,10,30,.25)');blitB(c,getSpr('rudolph'),p.x,p.y-bob,1,flip);
+   ell(c,p.x,p.y-1,12,2,'rgba(20,10,30,.25)');blitB(c,charSpr('rudolphMini',(t%3.4)<.14?'blink':''),p.x,p.y+3-bob*2,1,flip);
    for(let i=0;i<3;i++)if(Math.sin(t*2+i*2)>.6)R(c,110+i*6,184+i,1,1,'#fff');
    snowfall(c,flakes('map'),t,dt,320,240);vignette(c,320,240,.22)}},
 
@@ -603,7 +670,7 @@ const SCN={
    m.lamps=[drawLamp(c,112,214,54)];Object.assign(m,{glows:glowsOf([a,b]),lights:[a,b].flatMap(h=>h.lights),tree:tr});return m},
   fg(c,t,dt,m){drawStars(c,m.stars,t);warm(c,m.glows,t);m.lamps.forEach(([x,y])=>glow(c,x,y,28,'255,220,140',.5));lights(c,m.lights,t,2);lights(c,m.tree.lights,t,2,1);
    glow(c,m.tree.star[0],m.tree.star[1],26+3*Math.sin(t*3),'255,220,100',.6);glow(c,206,140,90,'255,200,120',.12);
-   drawChar(c,'grandma',64,222,t);snowfall(c,flakes('tree'),t,dt,320,240);vignette(c,320,240)}},
+   drawChar(c,'grandma',64,222,t);fgSnow(c);snowfall(c,flakes('tree'),t,dt,320,240);vignette(c,320,240)}},
 
  wreath:{bg(c,W,H){const m={lights:[]};interior(c,{wall:'#2f5d48',stripe:'#2b5542',dot:'#4a8566',trim:'#5c3a1e',wain:'#8b5a2b',floor:'#a46e42',rug:[78,56,'#b8483c']});
    windowNight(c,20,34,52,58);m.win=[20,34,52,58];garland(c,0,320,14,m.lights);
@@ -620,7 +687,7 @@ const SCN={
      const SL={holly:[0,-40],pinecone:[-40,0],bell:[40,0],bow:[0,40]};
      (S.wreathPlaced||[]).forEach(n=>{const[dx,dy]=SL[n];const s=getSpr(n);blit(c,s,cx+dx-s.width,cy+dy-s.height,2)});
      if(S.sparkT&&performance.now()-S.sparkT<900){const k=(performance.now()-S.sparkT)/900;for(let i=0;i<12;i++){const a=i/12*6.28;R(c,cx+Math.cos(a)*(20+k*46),cy+Math.sin(a)*(20+k*40),2,2,i%2?'#ffd34d':'#fff')}}}
-   drawChar(c,'florist',74,224,t);vignette(c,320,240,.35)}},
+   beam(c,20,34,52,58,40,236);dust(c,t,10,40,300,180);drawChar(c,'florist',74,224,t);vignette(c,320,240,.35)}},
 
  cookie:{bg(c,W,H){const m={lights:[]};interior(c,{wall:'#f2c4c6',stripe:'#eab3b8',dot:'#fff3f3',trim:'#8b5a2b',wain:'#a0703f',floor:'#8b5a2b',rug:[66,50,'#3f8f5a']});
    windowNight(c,120,32,48,44);m.win=[120,32,48,44];garland(c,0,214,14,m.lights);
@@ -633,7 +700,7 @@ const SCN={
    ['cookie','gingerbread','candycane','cookie','gingerbread'].forEach((n,i)=>iconAt(c,n,124+i*19,152));iconAt(c,'snowman',196,48);return m},
   fg(c,t,dt,m){const[wx,wy,ww,wh]=m.win;c.save();c.beginPath();c.rect(wx,wy,ww,wh-6);c.clip();for(let i=0;i<8;i++)R(c,wx+((i*19)%ww),wy+((t*10*(1+i%3)+i*13)%wh),1,1,'#fff');c.restore();
    fire(c,246,170,48,t);glow(c,270,150,80,'255,140,60',.3+.06*Math.sin(t*9));lights(c,m.lights,t,2);smoke(c,[[98,58]],t*1.3);
-   drawChar(c,'baker',62,224,t);vignette(c,320,240,.35)}},
+   beam(c,120,32,48,44,30,236);dust(c,t,10,40,300,180,16);glow(c,270,214,70,'255,140,60',.12);drawChar(c,'baker',62,224,t);vignette(c,320,240,.35)}},
 
  post:{bg(c,W,H){const m={lights:[]};interior(c,{wall:'#b9d3ef',stripe:'#a9c6e6',dot:'#e3eefb',trim:'#3f5f8a',wain:'#5d7fa8',floor:'#7a5236',rug:[70,50,'#c0392b']});
    windowNight(c,22,34,46,46);m.win=[22,34,46,46];garland(c,0,320,14,m.lights);
@@ -646,7 +713,7 @@ const SCN={
    return m},
   fg(c,t,dt,m){const[wx,wy,ww,wh]=m.win;c.save();c.beginPath();c.rect(wx,wy,ww,wh-6);c.clip();for(let i=0;i<8;i++)R(c,wx+((i*19)%ww),wy+((t*10*(1+i%3)+i*13)%wh),1,1,'#fff');c.restore();
    lights(c,m.lights,t,2);const L=getSpr('letter');for(let i=0;i<4;i++){const x=((t*34+i*90)%420)-50,y=52+Math.sin(t*2.6+i*1.7)*14+i*8;blit(c,L,x,y)}
-   drawChar(c,'postman',66,224,t);vignette(c,320,240,.3)}},
+   beam(c,22,34,46,46,40,236);dust(c,t,10,40,300,180);drawChar(c,'postman',66,224,t);vignette(c,320,240,.3)}},
 
  workshop:{bg(c,W,H){const m={lights:[]};R(c,0,0,320,182,'#9a5638');const rr=mkRand(77);
    for(let y=10;y<182;y+=8){R(c,0,y,320,1,'#7a4128');for(let x=((y/8)%2)*12;x<320;x+=24){R(c,x,y,1,8,'#7a4128');if(rr()<.3)R(c,x+1,y+1,22,6,rr()<.5?'#a45f40':'#8f4f33')}}
@@ -662,7 +729,7 @@ const SCN={
    ['star','bell','snowman','gift','ornament'].forEach((n,i)=>iconAt(c,n,22+i*22,62));['candle','gingerbread','present','light','candycane'].forEach((n,i)=>iconAt(c,n,22+i*22,108));
    iconAt(c,'sack',268,238);iconAt(c,'gift',290,238);iconAt(c,'present',308,234);iconAt(c,'gift',300,220);return m},
   fg(c,t,dt,m){fire(c,184,180,52,t);glow(c,210,160,100,'255,140,60',.3+.06*Math.sin(t*9));lights(c,m.lights,t,2);
-   drawChar(c,'elf',124,226,t,1.3,1,true);drawChar(c,'elf',296,224,t,2.1);drawChar(c,'santa',62,226,t);vignette(c,320,240,.35)}},
+   glow(c,210,222,80,'255,140,60',.12);dust(c,t,10,30,300,190,18);drawChar(c,'elf',124,226,t,1.3,1,true);drawChar(c,'elf',296,224,t,2.1);drawChar(c,'santa',62,226,t);vignette(c,320,240,.35)}},
 
  sky:{bg(c,W,H){const m={};gradBG(c,W,[[0,'#060a1a'],[.6,'#121d42'],[1,'#2a3d72']],0,240);m.stars=starsArr(80,320,170,3);moon(c,250,56,26);
    const rr=mkRand(9);m.win=[];for(let x=-6;x<330;){const w=22+Math.floor(rr()*22),h=16+Math.floor(rr()*20);const by=230;R(c,x,by-h,w,h,'#141c38');
@@ -680,6 +747,195 @@ const BGC={};
 function drawScene(c,name,t,dt){const W=c.canvas.width,H=c.canvas.height,key=name+W;let b=BGC[key];
   if(!b){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;const meta=SCN[name].bg(x,W,H)||{};b=BGC[key]={cv,meta}}
   c.imageSmoothingEnabled=false;c.drawImage(b.cv,0,0);SCN[name].fg(c,t,dt,b.meta,W,H)}
+
+function sparkle(c,x,y,t,col='#fff'){const k=(Math.sin(t*4)+1)/2;if(k<.25)return;R(c,x,y-1,1,3,col);R(c,x-1,y,3,1,col);if(k>.75){R(c,x,y-3,1,7,col);R(c,x-3,y,7,1,col)}}
+function heart(c,x,y,col){x=Math.round(x);y=Math.round(y);R(c,x-3,y-2,2,1,col);R(c,x+1,y-2,2,1,col);R(c,x-4,y-1,8,2,col);R(c,x-3,y+1,6,1,col);R(c,x-2,y+2,4,1,col);R(c,x-1,y+3,2,1,col);R(c,x-2,y-1,1,1,'#fff')}
+/* =========================================================
+   자료 그림 (대사마다 나오는 픽셀 일러스트) — 128 x 84
+   ========================================================= */
+const SW=128,SH=84;
+const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101110011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111',
+ 0:'111101101101111',1:'010110010010111',2:'110001010100111',3:'110001010001110',4:'101101111001001',5:'111100110001110',6:'011100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001110','!':'010010010000010','+':'000010111010000','=':'000111000111000','-':'000000111000000','.':'000000000000010','>':'100010001010100',"'":'010010000000000',' ':'000000000000000','°':'010101010000000'};
+function ptxt(c,s,x,y,sc=1,col=INK,sh=null){s=s.toUpperCase();let cx=x;for(const ch of s){const g=FONT[ch]||FONT[' '];for(let i=0;i<15;i++)if(g[i]==='1'){const px=cx+(i%3)*sc,py=y+Math.floor(i/3)*sc;if(sh)R(c,px+sc,py+sc,sc,sc,sh);R(c,px,py,sc,sc,col)}cx+=4*sc}return cx-x-sc}
+function ptxtC(c,s,cx,y,sc=1,col=INK,sh=null){const w=s.length*4*sc-sc;return ptxt(c,s,Math.round(cx-w/2),y,sc,col,sh)}
+function frameR(c,x,y,w,h,col=INK){R(c,x,y,w,1,col);R(c,x,y+h-1,w,1,col);R(c,x,y,1,h,col);R(c,x+w-1,y,1,h,col)}
+function ico(c,n,cx,by,s=1){blitB(c,getSpr(n),cx,by,s)}
+function sky(c,a,b,y1=84){gradBG(c,SW,[[0,a],[1,b]],0,y1)}
+function sstars(c,n,seed,ymax=50){const r=mkRand(seed);for(let i=0;i<n;i++)R(c,r()*SW,r()*ymax,1,1,r()<.3?'#fff':'#bccbf0')}
+function snowF(c,y){R(c,0,y,SW,SH-y,'#eef3fa');R(c,0,y,SW,1,'#fbfdff');const r=mkRand(y);for(let i=0;i<20;i++)ell(c,r()*SW,y+3+r()*(SH-y-3),2+r()*4,.6,'#d6e1ee')}
+function flag(c,x,y,k,w=24,h=15){R(c,x-2,y,2,h+16,'#7d8794');R(c,x-2,y-2,2,2,'#ffd34d');const b=h/3;
+  const H3=(a,b2,c3)=>{R(c,x,y,w,b,a);R(c,x,y+b,w,b,b2);R(c,x,y+2*b,w,b,c3)},V3=(a,b2,c3)=>{R(c,x,y,w/3,h,a);R(c,x+w/3,y,w/3,h,b2);R(c,x+2*w/3,y,w/3,h,c3)};
+  const uj=(X,Y,ww,hh)=>{R(c,X,Y,ww,hh,'#1f3f8f');for(let i=0;i<ww;i++){const yy=Math.round(i*hh/ww);R(c,X+i,Y+yy,1,1,'#fff');R(c,X+i,Y+hh-1-yy,1,1,'#fff')}R(c,X,Y+hh/2-1.5,ww,3,'#fff');R(c,X+ww/2-1.5,Y,3,hh,'#fff');R(c,X,Y+hh/2-.5,ww,1,'#d83a3a');R(c,X+ww/2-.5,Y,1,hh,'#d83a3a')};
+  if(k==='de')H3('#1e1e1e','#d83a3a','#ffce1f');if(k==='nl')H3('#c8102e','#fff','#21468b');if(k==='at')H3('#c8102e','#fff','#c8102e');
+  if(k==='it')V3('#009246','#fff','#ce2b37');if(k==='mx'){V3('#006847','#fff','#ce1126');ell(c,x+w/2,y+h/2,2,2,'#8b5a2b')}
+  if(k==='jp'){R(c,x,y,w,h,'#fff');ell(c,x+w/2,y+h/2,4,4,'#bc002d')}
+  if(k==='uk')uj(x,y,w,h);
+  if(k==='us'){for(let i=0;i<7;i++)R(c,x,y+i*h/7,w,h/7+1,i%2?'#fff':'#b22234');R(c,x,y,w*.45,h*.55,'#3c3b6e');for(let i=0;i<3;i++)for(let j=0;j<2;j++)R(c,x+2+i*3,y+2+j*3,1,1,'#fff')}
+  if(k==='au'){R(c,x,y,w,h,'#012169');uj(x,y,w/2,h/2);[[w*.75,h*.3],[w*.85,h*.55],[w*.65,h*.6],[w*.75,h*.85],[w*.25,h*.78]].forEach(([a,b2])=>R(c,x+a,y+b2,1,1,'#fff'))}
+  frameR(c,x-1,y-1,w+2,h+2)}
+function tinyP(c,x,by,o){const coat=o.coat||'#d83a3a',hat=o.hat||'#2c5aa0';R(c,x+2,by-4,2,4,'#3b2414');R(c,x+6,by-4,2,4,'#3b2414');
+  R(c,x,by-12,10,9,coat);R(c,x+7,by-12,3,9,shade(coat,-.25));if(o.scarf)R(c,x,by-13,10,2,o.scarf);
+  ell(c,x+5,by-17,4,4,'#f8d3b4');R(c,x+3,by-18,1,2,INK);R(c,x+6,by-18,1,2,INK);R(c,x+2,by-16,1,1,'#f6a0a6');R(c,x+7,by-16,1,1,'#f6a0a6');
+  if(o.elf){R(c,x+1,by-22,8,2,'#3fa34d');R(c,x+2,by-24,6,2,'#3fa34d');R(c,x+3,by-26,3,2,'#3fa34d');R(c,x+1,by-28,3,2,'#3fa34d');R(c,x,by-29,2,2,'#ffd34d');R(c,x-1,by-18,2,2,'#f8d3b4');R(c,x+9,by-18,2,2,'#f8d3b4')}
+  else if(o.mitre){R(c,x+2,by-27,6,6,'#fffaf0');R(c,x+3,by-29,4,2,'#fffaf0');R(c,x+4,by-30,2,1,'#ffd34d');R(c,x+4,by-27,2,6,'#ffd34d');R(c,x+1,by-21,8,1,'#ffd34d')}
+  else{R(c,x+1,by-22,8,3,hat);R(c,x+2,by-23,6,1,hat);R(c,x+4,by-24,2,1,'#fff')}
+  if(o.beard){ell(c,x+5,by-13,4,3,'#fffaf0')}if(o.book){R(c,x+2,by-11,6,4,o.book);R(c,x+4,by-11,1,4,'#fff')}}
+function tinySanta(c,x,by){tinyP(c,x,by,{coat:'#d83a3a',beard:true,hat:'#d83a3a'});R(c,x,by-6,10,2,'#2b1d14');R(c,x+4,by-6,2,2,'#ffd34d');R(c,x+7,by-25,3,2,'#d83a3a');R(c,x+9,by-24,2,2,'#fff')}
+
+const SLIDES={
+ church:{cap:['Christ + mass','그리스도 + 미사(예배)'],draw(c){sky(c,'#0e1630','#3a4f86',68);sstars(c,30,3);snowF(c,66);
+   R(c,42,40,46,27,'#e8dcc8');R(c,82,40,6,27,'#cfc1a8');for(let i=0;i<11;i++){R(c,65-2*i-3,30+i,4*i+6,1,i<3?'#fbfdff':'#a8483c')}
+   R(c,57,12,14,30,'#efe3cf');R(c,67,12,4,30,'#d4c6ae');for(let i=0;i<9;i++)R(c,64-i,4+i,2*i+1,1,'#a8483c');R(c,63,-1,2,7,'#ffd34d');R(c,61,1,6,2,'#ffd34d');
+   ell(c,64,24,4,4,'#5c3a1e');ell(c,64,24,3,3,'#ffcf6e');R(c,64,21,1,7,'#d83a3a');R(c,61,24,7,1,'#4a90d9');
+   R(c,59,52,10,15,'#5c3a1e');ell(c,64,52,5,3,'#5c3a1e',-1e9,52);R(c,60,53,8,14,'#8b5a2b');[[46,46],[76,46]].forEach(([x,y])=>{R(c,x,y,6,9,'#5c3a1e');R(c,x+1,y+1,4,7,'#ffcf6e')});
+   ptxtC(c,'CHRIST + MASS',64,74,1,'#2b4470')},anim(c,t){glow(c,64,24,10,'255,210,120',.5+.2*Math.sin(t*3));[[48,50],[78,50]].forEach(([x,y])=>glow(c,x+1,y,8,'255,200,110',.4))}},
+ dec25:{cap:['December 25th','12월 25일 · 예수님 탄생을 기념하는 날'],draw(c){R(c,0,0,SW,SH,'#a83232');for(let x=0;x<SW;x+=8)R(c,x,0,4,SH,'#b83c3c');
+   R(c,34,8,60,70,'#2b1d14');R(c,36,10,56,66,'#fffaf0');R(c,36,10,56,18,'#d83a3a');R(c,44,6,3,7,'#7d8794');R(c,81,6,3,7,'#7d8794');
+   ptxtC(c,'DEC',64,14,2,'#fff','#8a2424');ptxtC(c,'25',64,36,5,'#d83a3a');
+   ico(c,'holly',20,30,1);ico(c,'star',108,26,1);ico(c,'gift',108,74,1);ico(c,'bell',20,74,1)},anim(c,t){glow(c,108,18,12,'255,220,100',.4+.2*Math.sin(t*3))}},
+ eve:{cap:['Christmas Eve = Dec 24th','크리스마스 이브 = 12월 24일 (전날 밤)'],draw(c){sky(c,'#0b1229','#34477c',64);sstars(c,40,5);moon(c,104,16,8);snowF(c,62);
+   drawHouse(c,10,40,44,24,{roof:'#b8483c',win:[[6,6,8,8],[30,6,8,8]],door:[19,8,12],lights:false});blitB(c,getTree(34,{}).cv,70,66);
+   R(c,92,40,30,34,'#2b1d14');R(c,93,41,28,32,'#fffaf0');R(c,93,41,28,9,'#d83a3a');ptxtC(c,'DEC',107,43,1,'#fff');ptxtC(c,'24',107,55,3,'#d83a3a')},
+   anim(c,t){glow(c,104,16,18,'255,240,190',.3);[[19,49],[43,49]].forEach(([x,y])=>glow(c,x,y,8,'255,200,110',.45));lights(c,getTree(34,{}).lights.map(([x,y])=>[x+70-getTree(34,{}).cv.width/2,y+66-getTree(34,{}).cv.height]),t,1)}},
+ germany:{cap:['Germany · about 500 years ago','독일 · 약 500년 전에 시작'],draw(c){sky(c,'#9fc3e6','#e3eef8',62);snowF(c,62);
+   drawHouse(c,8,38,46,26,{roof:'#8e3a2e',win:[[6,6,8,8],[32,6,8,8]],door:[19,8,12],lights:false});
+   blitB(c,getTree(50,{deco:false,snow:true,seed:9}).cv,82,70);[[78,40],[86,48],[74,54],[90,58],[80,32]].forEach(([x,y])=>{ell(c,x,y,1.5,1.5,'#d83a3a');R(c,x-1,y-1,1,1,'#ffb0b0')});
+   [[84,44],[76,50],[88,54]].forEach(([x,y])=>{R(c,x,y-3,1,3,'#fffaf0');R(c,x,y-5,1,2,'#ffd34d')});
+   flag(c,100,8,'de');ptxtC(c,'500 YEARS AGO',64,76,1,'#2b4470')}},
+ candles:{cap:['candles → lights','옛날엔 진짜 양초, 지금은 전구'],draw(c){R(c,0,0,64,SH,'#e9d3a8');R(c,64,0,64,SH,'#1b2a55');R(c,63,0,2,SH,INK);
+   const T=getTree(46,{deco:false,seed:21});blitB(c,T.cv,32,76);blitB(c,T.cv,96,76);ptxtC(c,'OLD',32,4,1,'#6b4423');ptxtC(c,'NOW',96,4,1,'#fff');
+   [[28,38],[36,46],[24,54],[40,58],[32,30],[22,64],[42,66]].forEach(([x,y])=>{R(c,x,y-3,1,3,'#fffaf0');R(c,x,y-5,1,2,'#ffd34d')});R(c,59,40,6,4,'#ffd34d');R(c,63,38,2,8,'#ffd34d')},
+   anim(c,t){[[28,38],[36,46],[24,54],[40,58],[32,30],[22,64],[42,66]].forEach(([x,y],i)=>glow(c,x,y-5,4,'255,200,90',.5+.3*Math.sin(t*9+i)));
+     lights(c,[[92,30],[100,38],[88,46],[104,50],[96,58],[86,64],[108,64],[98,44],[92,54]],t,1)}},
+ treetop:{cap:['a star or an angel on top','꼭대기엔 별 또는 천사 · 베들레헴의 별'],draw(c){sky(c,'#141d44','#3d4f8a');sstars(c,40,8);
+   const T=getTree(96,{seed:33});blit(c,T.cv,40-T.cv.width/2+4,26);ico(c,'angel',100,56,2);ptxtC(c,'OR',72,40,2,'#fff')},
+   anim(c,t){const T=getTree(96,{seed:33});lights(c,T.lights.map(([x,y])=>[x+44-T.cv.width/2,y+26]).filter(([x,y])=>y<84),t,1);glow(c,44,20,22,'255,220,100',.5+.2*Math.sin(t*2));
+     blitB(c,getSpr('star'),44,28,2);for(let i=0;i<8;i++){const a=i/8*6.28+t*.5;R(c,44+Math.cos(a)*22,18+Math.sin(a)*14,1,1,'#ffe98a')}}},
+ advent:{cap:['Advent calendar · Dec 1 → 24','하루에 한 칸씩! 12월 1일 → 24일'],draw(c){R(c,0,0,SW,SH,'#2f5d48');for(let x=0;x<SW;x+=10)R(c,x,0,5,SH,'#2b5542');
+   R(c,8,4,112,78,'#5c3a1e');R(c,10,6,108,74,'#d83a3a');for(let j=0;j<4;j++)for(let i=0;i<6;i++){const n=j*6+i+1,x=13+i*17.5,y=9+j*17.5;R(c,x,y,15,15,n===24?'#ffd34d':'#fffaf0');frameR(c,x,y,15,15,'#a52a2a');ptxt(c,String(n),x+2,y+2,1,n===24?'#a52a2a':'#3b2414')}},
+   anim(c,t){const k=Math.floor(t*1.2)%23;for(let n=0;n<=k;n++){const i=n%6,j=Math.floor(n/6),x=13+i*17.5,y=9+j*17.5;R(c,x+1,y+1,13,13,'#3b2414');const it=['star','bell','candycane','gift','snowflake','cookie'][n%6];blitB(c,getSpr(it),x+7.5,y+14,.75)}}},
+ wreathdoor:{cap:['a wreath on the door','문에 거는 리스'],draw(c){R(c,0,0,SW,SH,'#efe0c4');for(let y=0;y<SH;y+=6)R(c,0,y,SW,1,'#e0cfae');R(c,0,0,8,SH,'#6b4423');R(c,120,0,8,SH,'#6b4423');
+   R(c,40,8,48,72,'#5c3a1e');ell(c,64,10,24,6,'#5c3a1e',-1e9,10);R(c,43,10,42,70,'#9b6a43');for(let x=46;x<85;x+=6)R(c,x,10,1,70,'#7a4f2e');R(c,78,48,3,3,'#ffd34d');
+   blitB(c,wreathSpr(13,{berries:true,bow:true}),64,52);R(c,30,78,68,6,'#b9c3cf');[[22,40],[106,40]].forEach(([x,y])=>{R(c,x-3,y-6,7,9,'#2e3440');R(c,x-2,y-5,5,7,'#ffe08a')})},
+   anim(c,t){[[22,36],[106,36]].forEach(([x,y])=>glow(c,x,y,10,'255,220,140',.45))}},
+ circle:{cap:['circle = forever','끝이 없는 동그라미 = 영원'],draw(c){R(c,0,0,SW,SH,'#fff4dc');blitB(c,wreathSpr(24),48,78);ptxtC(c,'NO END',100,30,1,'#a52a2a');
+   for(let k=0;k<2;k++)for(let a=0;a<6.28;a+=.05)R(c,94+k*12+Math.cos(a)*6,52+Math.sin(a)*5,1,1,'#d83a3a')},
+   anim(c,t){for(let i=0;i<6;i++){const a=t*2-i*.18;R(c,48+Math.cos(a)*24-1,44+Math.sin(a)*24-1,3,3,i?'rgba(255,211,77,'+(1-i/6)+')':'#fff')}}},
+ evergreen:{cap:['evergreen = life','겨울에도 늘 푸른 잎 = 생명'],draw(c){sky(c,'#c9d6e8','#eef3fa',64);snowF(c,64);
+   R(c,28,30,3,36,'#6b4423');[[29,34,-10,-8],[30,40,10,-9],[29,46,-12,-6],[30,52,9,-5]].forEach(([x,y,dx,dy])=>{for(let i=0;i<12;i++)R(c,x+dx*i/12,y+dy*i/12,1,1,'#6b4423')});
+   blitB(c,getTree(56,{deco:false,snow:true,seed:4}).cv,90,70);ptxtC(c,'EVERGREEN',90,76,1,'#1f6b3a');ptxtC(c,'BARE',29,76,1,'#6b4423')}},
+ adventwreath:{cap:['Advent wreath · 4 candles','초 4개 · 일요일마다 하나씩 켜요'],draw(c){R(c,0,0,SW,SH,'#3b2414');R(c,0,56,SW,28,'#6b4423');R(c,0,56,SW,1,'#8b5a2b');
+   const r=mkRand(3);for(let i=0;i<140;i++){const a=r()*6.28;ell(c,64+Math.cos(a)*(34+r()*6),60+Math.sin(a)*(10+r()*3),2,1,['#1f6b3a','#2f8f46','#3fa34d'][i%3])}for(let i=0;i<10;i++){const a=i/10*6.28;ell(c,64+Math.cos(a)*36,60+Math.sin(a)*11,1.2,1.2,'#d83a3a')}
+   [[36,'#8e5cc2'],[54,'#8e5cc2'],[74,'#ff8fa3'],[92,'#8e5cc2']].forEach(([x,col],i)=>{R(c,x-2,30+(i%2)*4,5,24-(i%2)*4,col);R(c,x-2,30+(i%2)*4,1,24-(i%2)*4,'#fff');ptxt(c,String(i+1),x-1,74,1,'#ffd34d')})},
+   anim(c,t){[[36,30],[54,34],[74,30],[92,34]].forEach(([x,y],i)=>{const f=Math.sin(t*10+i)>.0?1:0;R(c,x,y-5,1,4+f,'#ffd34d');R(c,x,y-3,1,2,'#fff2b0');glow(c,x,y-3,10,'255,190,90',.5)})}},
+ mexico:{cap:['Mexico · poinsettia','포인세티아는 멕시코에서 왔어요'],draw(c){sky(c,'#7ec8f2','#d6f0ff',58);R(c,0,58,SW,26,'#e8c98a');R(c,0,58,SW,1,'#d4b06c');
+   [[16,58],[112,62]].forEach(([x,b])=>{R(c,x-2,b-22,5,22,'#3f8f5a');R(c,x-7,b-16,5,3,'#3f8f5a');R(c,x-7,b-20,3,5,'#3f8f5a');R(c,x+3,b-12,5,3,'#3f8f5a');R(c,x+6,b-17,3,6,'#3f8f5a');R(c,x-1,b-22,1,22,'#6fbf7f')});
+   R(c,54,62,20,14,'#b8483c');R(c,52,60,24,4,'#d0634f');ico(c,'poinsettia',64,62,3);flag(c,94,8,'mx');ell(c,22,12,7,7,'#ffd34d')},anim(c,t){glow(c,22,12,16,'255,220,100',.5)}},
+ mistletoe:{cap:['mistletoe over the door','문 위에 거는 겨우살이'],draw(c){R(c,0,0,SW,SH,'#efe0c4');for(let x=0;x<SW;x+=10)R(c,x,0,5,SH,'#e6d5b4');R(c,0,70,SW,14,'#8b5a2b');
+   R(c,34,18,60,56,'#6b4423');R(c,40,24,48,50,'#3b2414');ell(c,64,24,24,8,'#6b4423',-1e9,24);ell(c,64,24,24,6,'#3b2414',-1e9,22);R(c,63,4,2,14,'#d83a3a');ico(c,'mistletoe',64,34,2)}},
+ cookies:{cap:['gingerbread cookies','갓 구운 진저브레드 쿠키'],draw(c){R(c,0,0,SW,SH,'#f2c4c6');for(let x=0;x<SW;x+=10)R(c,x,0,5,SH,'#eab3b8');
+   R(c,10,30,108,46,'#7d8794');R(c,12,32,104,42,'#a7b0bc');R(c,12,32,104,1,'#cfd6df');['gingerbread','cookie','gingerbread','cookie','gingerbread'].forEach((n,i)=>ico(c,n,24+i*20,52));['cookie','gingerbread','cookie','gingerbread','cookie'].forEach((n,i)=>ico(c,n,24+i*20,72))},
+   anim(c,t){for(let i=0;i<4;i++){const k=(t*.4+i/4)%1;c.globalAlpha=(1-k)*.5;ell(c,30+i*22+Math.sin(k*6)*3,26-k*20,2+k*2,1.5+k,'#fff');c.globalAlpha=1}}},
+ ginghouse:{cap:['gingerbread house','진저브레드 과자 집'],draw(c){R(c,0,0,SW,SH,'#2b4470');sstars(c,20,6,30);snowF(c,66);
+   R(c,36,38,56,30,'#b5703f');R(c,86,38,6,30,'#94582f');for(let i=0;i<22;i++){const hw=4+i*1.55;R(c,64-hw,16+i,hw*2,1,i%4===3?'#8b5a2b':'#c98b5a')}for(let i=0;i<22;i+=2){const hw=4+i*1.55;R(c,64-hw,16+i,2,1,'#fff');R(c,64+hw-2,16+i,2,1,'#fff')}
+   R(c,30,37,68,3,'#fff');for(let x=32;x<96;x+=5)R(c,x,40,2,2+(x%3),'#fff');R(c,58,52,12,16,'#7a3f22');ell(c,64,52,6,3,'#7a3f22',-1e9,52);R(c,58,52,12,1,'#fff');
+   [[42,46],[78,46]].forEach(([x,y])=>{R(c,x,y,9,9,'#ffd34d');frameR(c,x,y,9,9,'#fff');R(c,x+4,y,1,9,'#fff');R(c,x,y+4,9,1,'#fff')});
+   [[40,64,'#d83a3a'],[48,66,'#3fa34d'],[82,64,'#4a90d9'],[90,66,'#ff8fa3'],[50,22,'#d83a3a'],[78,22,'#3fa34d'],[64,14,'#ffd34d']].forEach(([x,y,col])=>{ell(c,x,y,2,2,col);R(c,x-1,y-1,1,1,'#fff')});
+   ico(c,'candycane',24,70);ico(c,'candycane',104,70)},anim(c,t){[[46,50],[82,50]].forEach(([x,y])=>glow(c,x,y,9,'255,210,120',.4))}},
+ milkcookies:{cap:['milk + cookies + carrots','산타는 우유와 쿠키, 순록은 당근!'],draw(c){R(c,0,0,SW,SH,'#5c2f2f');R(c,0,0,SW,40,'#6e3a32');R(c,0,48,SW,36,'#8b5a2b');R(c,0,48,SW,1,'#a0703f');
+   ell(c,64,52,40,7,'#fffaf0');ell(c,64,52,36,5,'#efe6d6');R(c,40,22,10,26,'#e8f0f8');R(c,41,24,8,23,'#fffaf0');R(c,41,24,2,22,'#ffffff');R(c,40,22,10,1,'#b8c8d8');
+   ico(c,'cookie',62,52);ico(c,'gingerbread',76,50);[[92,48],[100,50]].forEach(([x,y])=>{for(let i=0;i<10;i++)R(c,x+i,y-i*.3,1,2,'#f39c34');R(c,x+10,y-5,3,2,'#3fa34d');R(c,x+11,y-7,2,2,'#3fa34d')});
+   R(c,14,8,26,14,'#fffaf0');frameR(c,14,8,26,14,'#a0703f');ptxtC(c,'FOR',27,10,1,'#d83a3a');ptxtC(c,'SANTA',27,16,1,'#d83a3a')}},
+ turkeydinner:{cap:['UK · USA: turkey dinner','영국 · 미국: 칠면조 요리'],draw(c){R(c,0,0,SW,SH,'#6e3a32');for(let x=0;x<SW;x+=10)R(c,x,0,5,40,'#7a4238');R(c,0,44,SW,40,'#d83a3a');R(c,0,44,SW,2,'#ffd34d');for(let x=4;x<SW;x+=12)R(c,x,50,4,34,'#c03030');
+   ell(c,64,64,30,10,'#fffaf0');ell(c,64,63,27,8,'#e8eef5');ico(c,'turkey',64,68,2);[[22,64],[106,64]].forEach(([x,y])=>{ell(c,x,y,10,4,'#fffaf0');ell(c,x,y,7,2.5,'#e8eef5')});
+   [[36,44],[92,44]].forEach(([x,y])=>{R(c,x-1,y-14,3,14,'#fffaf0');R(c,x-3,y-1,7,2,'#ffd34d')});flag(c,6,6,'uk');flag(c,98,6,'us')},
+   anim(c,t){[[36,30],[92,30]].forEach(([x,y],i)=>{R(c,x,y-3,1,3,'#ffd34d');glow(c,x,y-2,9,'255,200,90',.5+.15*Math.sin(t*8+i))})}},
+ australia:{cap:['Australia · Christmas in summer','호주: 한여름 크리스마스 · 바다에서 서핑!'],draw(c){sky(c,'#3fa9f5','#bfe7ff',46);R(c,0,62,SW,22,'#f2d48a');R(c,0,62,SW,1,'#e6c070');
+   ell(c,108,14,8,8,'#ffd34d');R(c,14,30,3,34,'#8b5a2b');[[-12,-3],[12,-3],[-9,4],[9,4],[0,-6]].forEach(([dx,dy])=>{for(let i=0;i<12;i++)R(c,15+dx*i/12,29+dy*i/12+i*i*.04,2,1,'#2f8f46')});
+   ptxtC(c,'SUMMER!',64,4,1,'#fff','#2c5aa0');flag(c,88,30,'au',22,14)},
+   anim(c,t){glow(c,108,14,20,'255,230,120',.6);R(c,0,46,SW,16,'#2c86d6');for(let x=0;x<SW;x++){const y=48+Math.sin(x*.12+t*3)*2;R(c,x,y,1,1,'#bfe7ff');R(c,x,y+6+Math.sin(x*.1-t*2),1,1,'#7ec8f2')}
+     const sx=30+Math.sin(t*1.5)*12,sy=50+Math.sin(t*3)*2;R(c,sx-8,sy,20,3,'#ffd34d');R(c,sx-6,sy+1,16,1,'#d83a3a');tinySanta(c,sx-2,sy);for(let i=0;i<6;i++)R(c,sx-12-i*3,sy+2+Math.sin(t*6+i),2,1,'#fff')}},
+ cracker:{cap:['UK · Christmas cracker','영국: 양쪽에서 당기면 펑! 종이 왕관이 나와요'],draw(c){R(c,0,0,SW,SH,'#1f4d3a');for(let x=0;x<SW;x+=10)R(c,x,0,5,SH,'#235640');flag(c,100,6,'uk',22,14)},
+   anim(c,t){const k=(t%2.4)/2.4,sp=k<.45?0:Math.min(14,(k-.45)*60);
+     [[-1,'#d83a3a'],[1,'#3fa34d']].forEach(([s,col])=>{const x0=64+s*(14+sp);R(c,Math.min(x0,x0+s*22),36,22,12,col);R(c,Math.min(x0,x0+s*22),38,22,2,'#ffd34d');R(c,Math.min(x0,x0+s*22),44,22,1,'#ffd34d');
+       const ex=x0+s*22;for(let i=0;i<6;i++)R(c,ex+s*i-(s<0?1:0),36+i/2+(i>3?(i-3):0),1,12-i,col)});
+     if(sp>0){ptxtC(c,'POP!',64,12,3,'#ffd34d','#a52a2a');for(let i=0;i<12;i++){const a=i/12*6.28;R(c,64+Math.cos(a)*(6+sp*1.4),42+Math.sin(a)*(4+sp),2,2,['#ffd34d','#ff8fa3','#6fd3ff','#fff'][i%4])}
+       const cy=44-sp*2;for(let i=0;i<5;i++)R(c,54+i*4,cy-((i%2)?3:0),4,3,'#ffd34d');R(c,54,cy+2,20,3,'#ffd34d')}}},
+ japanitaly:{cap:['Japan: chicken · Italy: panettone','일본: 치킨 · 이탈리아: 파네토네 빵'],draw(c){R(c,0,0,64,SH,'#f6e7d0');R(c,64,0,64,SH,'#e7f0e2');R(c,63,0,2,SH,INK);flag(c,8,6,'jp',20,13);flag(c,72,6,'it',20,13);
+   for(let y=44;y<76;y++){const hw=12+(y-44)*.15;R(c,32-hw,y,hw*2,1,((y-44)>>2)%2?'#fff':'#d83a3a')}R(c,18,44,28,2,'#fff');
+   [[24,36],[32,34],[40,37],[28,40],[36,41]].forEach(([x,y])=>{ell(c,x,y,4,3,'#c97a2a');ell(c,x-1,y-1,3,2,'#e3a04a');R(c,x+2,y+2,3,2,'#fffaf0')});
+   R(c,82,46,30,30,'#fffaf0');for(let x=82;x<112;x+=3)R(c,x,46,1,30,'#e8dcc8');ell(c,97,46,17,16,'#d89a3a',-1e9,46);ell(c,96,44,14,13,'#e8b04f',-1e9,46);
+   [[90,36],[98,32],[104,40],[94,42],[100,44],[88,44]].forEach(([x,y])=>R(c,x,y,2,2,'#6b3a1e'));R(c,90,32,8,1,'#f3cd7a');for(let x=84;x<112;x+=4)R(c,x,60,2,2,'#d83a3a')}},
+ pinata:{cap:['Mexico · piñata','멕시코: 사탕이 가득 든 피냐타!'],draw(c){sky(c,'#5bb8f0','#c9ecff');R(c,0,72,SW,12,'#e8c98a');for(let i=0;i<7;i++){const col=['#d83a3a','#ffd34d','#3fa34d','#ff8fa3','#4a90d9','#8e5cc2','#f39c34'][i];R(c,4+i*18,2,14,10,col);R(c,8+i*18,5,2,2,'#fff8');R(c,12+i*18,7,2,2,'#fff8')}R(c,0,2,SW,1,'#6b4423');flag(c,104,52,'mx',18,12)},
+   anim(c,t){const sw=Math.sin(t*2)*4,cx=Math.round(56+sw),cy=40;R(c,56,12,1,cy-12-9,'#8b5a2b');const cols=['#ff8fa3','#ffd34d','#6fd3ff','#8fd16a','#f39c34'];
+     for(let i=0;i<5;i++){const a=-1.5708+i*1.2566,b1=a-.6,b2=a+.6;tri(c,cx+Math.cos(b1)*7,cy+Math.sin(b1)*7,cx+Math.cos(b2)*7,cy+Math.sin(b2)*7,cx+Math.cos(a)*19,cy+Math.sin(a)*19,INK);
+       tri(c,cx+Math.cos(b1)*6,cy+Math.sin(b1)*6,cx+Math.cos(b2)*6,cy+Math.sin(b2)*6,cx+Math.cos(a)*17,cy+Math.sin(a)*17,cols[i]);
+       for(let k=0;k<3;k++)R(c,cx+Math.cos(a)*18-1+k,cy+Math.sin(a)*18+1,1,3+k%2,cols[(i+k+1)%5])}
+     ell(c,cx,cy,8,8,INK);ell(c,cx,cy,7,7,'#d83a3a');ell(c,cx-2,cy-2,3,3,'#ff6b6b');R(c,cx-5,cy+1,10,1,'#ffd34d');
+     R(c,84,40+Math.sin(t*6)*6,16,3,'#8b5a2b');for(let i=0;i<8;i++){const k=(t*.6+i/8)%1;R(c,cx-10+i*3,cy+10+k*30,2,2,cols[i%5])}}},
+ winterwear:{cap:['mittens + scarf','추운 날엔 벙어리장갑과 목도리!'],draw(c){sky(c,'#9fb8d8','#e3eef8',62);snowF(c,62);
+   ell(c,40,64,14,11,'#fffaf0');ell(c,40,46,10,9,'#fffaf0');ell(c,40,32,8,7,'#fffaf0');R(c,33,24,14,3,'#2b1d14');R(c,36,16,8,8,'#2b1d14');R(c,37,30,2,2,INK);R(c,42,30,2,2,INK);R(c,39,33,5,2,'#f39c34');
+   R(c,31,38,18,4,'#d83a3a');R(c,31,39,18,1,'#fff');R(c,42,41,5,10,'#d83a3a');R(c,42,44,5,1,'#fff');for(let i=0;i<8;i++){R(c,28-i,44-i,1,1,'#6b4423');R(c,52+i,44-i,1,1,'#6b4423')}
+   ell(c,20,36,3,3,'#4a90d9');ell(c,60,36,3,3,'#4a90d9');ico(c,'mittens',94,40,2);ico(c,'scarf',96,78,2)}},
+ cards:{cap:['Christmas cards','크리스마스카드를 주고받아요'],draw(c){R(c,0,0,SW,SH,'#8b5a2b');for(let y=0;y<SH;y+=8)R(c,0,y,SW,1,'#7a4f2e');
+   ico(c,'card',28,44,2);ico(c,'holidays',64,40,2);ico(c,'card',100,46,2);blitB(c,getSpr('letter'),34,78,2);blitB(c,getSpr('letter'),92,80,2);R(c,60,56,3,22,'#4a90d9');R(c,60,76,3,3,'#ffd34d')}},
+ firstcard:{cap:['the first card · England, 1843','최초의 크리스마스카드 · 1843년 영국'],draw(c){R(c,0,0,SW,SH,'#3b2a1e');
+   R(c,20,6,72,74,'#c9a86a');R(c,22,8,68,70,'#f1e2c0');frameR(c,25,11,62,64,'#8b5a2b');for(let i=0;i<9;i++){ell(c,26+i*7,12,2,1.5,'#2f8f46');ell(c,26+i*7,74,2,1.5,'#2f8f46')}
+   ell(c,56,36,12,10,'#e8d0a0');for(let i=0;i<3;i++)tinyP(c,44+i*8,48,{coat:['#8e3a2e','#2f5d48','#4a3a7a'][i],hat:'#3b2414'});
+   ptxtC(c,'1843',56,56,2,'#8e3a2e');ptxtC(c,'MERRY',56,68,1,'#2f5d48');flag(c,100,10,'uk',22,14);ptxtC(c,'ENGLAND',110,30,1,'#f1e2c0')}},
+ northpole:{cap:['the North Pole','북극 · 산타가 사는 곳'],draw(c){R(c,0,0,SW,SH,'#0b1530');sstars(c,40,12,40);snowF(c,60);
+   ell(c,24,62,14,9,'#fbfdff',-1e9,62);R(c,21,56,6,6,'#9fb8d8');
+   for(let y=16;y<66;y++)R(c,62,y,5,1,(Math.floor(y/4)%2)?'#fff':'#d83a3a');ell(c,64,15,4,4,'#ffd34d');R(c,70,26,40,14,'#8b5a2b');R(c,71,27,38,12,'#a0703f');ptxtC(c,'NORTH',90,28,1,'#fff');ptxtC(c,'POLE',90,34,1,'#fff')},
+   anim(c,t){for(let x=0;x<SW;x++){const y=14+Math.sin(x*.07+t)*5+Math.sin(x*.03-t*.5)*4;c.globalAlpha=.35;R(c,x,y,1,6,'#6ff0a8');R(c,x,y+6,1,4,'#4ac9c9');c.globalAlpha=1}
+     const L=getSpr('letter');for(let i=0;i<3;i++){const k=(t*.25+i/3)%1;blit(c,L,-10+k*80,70-k*44+Math.sin(k*9)*3)}}},
+ carolers:{cap:['Christmas carols','집집마다 캐럴을 불러요'],draw(c){sky(c,'#0e1630','#2b4470',60);sstars(c,25,14,40);snowF(c,64);
+   drawHouse(c,70,30,50,34,{roof:'#2f7d4f',win:[[8,8,9,9],[32,8,9,9]],door:[20,9,14],lights:false});R(c,52,26,2,40,'#2e3440');R(c,49,20,8,7,'#2e3440');R(c,50,21,6,5,'#ffe08a');
+   tinyP(c,12,72,{coat:'#d83a3a',hat:'#3fa34d',scarf:'#fff',book:'#2b1d14'});tinyP(c,24,70,{coat:'#4a90d9',hat:'#d83a3a',scarf:'#ffd34d',book:'#2b1d14'});tinyP(c,36,72,{coat:'#8e5cc2',hat:'#fff',scarf:'#d83a3a',book:'#2b1d14'})},
+   anim(c,t){glow(c,53,23,14,'255,220,140',.5);[[78,40],[102,40]].forEach(([x,y])=>glow(c,x+4,y+4,8,'255,200,110',.45));
+     for(let i=0;i<4;i++){const k=(t*.35+i/4)%1;const x=18+i*7+Math.sin(k*8)*4,y=46-k*36;c.globalAlpha=1-k;R(c,x,y,2,2,'#ffd34d');R(c,x+1,y-5,1,5,'#ffd34d');R(c,x+2,y-5,2,1,'#ffd34d');c.globalAlpha=1}}},
+ austria:{cap:['Austria · 1818 · "Silent Night"','오스트리아 · 1818년 · 고요한 밤 거룩한 밤'],draw(c){sky(c,'#0b1229','#2e3f7c',64);sstars(c,40,17,40);
+   [[30,64,70,40],[96,64,80,46]].forEach(([cx,by,w,h])=>{for(let i=0;i<h;i++){const hw=w/2*i/h;R(c,cx-hw,by-h+i,hw*2,1,i<h*.3?'#eef3fa':'#4a5d8a')}});snowF(c,64);
+   R(c,48,46,28,20,'#e8dcc8');for(let i=0;i<8;i++)R(c,62-i*2-2,38+i,4+i*4,1,'#7a3f3f');R(c,58,30,8,18,'#efe3cf');for(let i=0;i<6;i++)R(c,62-i,24+i,2*i,1,'#7a3f3f');R(c,61,20,2,5,'#ffd34d');
+   [[52,52],[68,52],[60,36]].forEach(([x,y])=>{R(c,x,y,4,6,'#ffcf6e')});flag(c,8,6,'at',22,14);ptxtC(c,'1818',104,6,2,'#ffd34d')},
+   anim(c,t){[[54,55],[70,55],[62,39]].forEach(([x,y])=>glow(c,x,y,8,'255,200,110',.5));for(let i=0;i<3;i++){const k=(t*.3+i/3)%1;c.globalAlpha=1-k;const x=70+i*8+Math.sin(k*7)*5,y=40-k*30;R(c,x,y,2,2,'#fff');R(c,x+1,y-4,1,4,'#fff');c.globalAlpha=1}}},
+ holidays:{cap:['Happy Holidays = Christmas + New Year','크리스마스와 새해를 함께 축하하는 인사'],draw(c){R(c,0,0,SW,SH,'#141d44');sstars(c,30,19);
+   blitB(c,getTree(50,{seed:7}).cv,30,72);ptxtC(c,'+',64,34,3,'#fff');ptxtC(c,'XMAS',30,76,1,'#ffd34d');ptxtC(c,'NEW YEAR',98,76,1,'#ffd34d')},
+   anim(c,t){[[92,24,0],[106,40,.5],[86,48,1.1]].forEach(([x,y,ph],j)=>{const k=((t*.6+ph)%1.4)/1.4;if(k>1)return;for(let i=0;i<10;i++){const a=i/10*6.28;c.globalAlpha=1-k;R(c,x+Math.cos(a)*k*12,y+Math.sin(a)*k*12,2,2,['#ffd34d','#ff8fa3','#6fd3ff'][j]);c.globalAlpha=1}})}},
+ giftpresent:{cap:['gift = present','둘 다 \'선물\'이라는 뜻이에요'],draw(c){R(c,0,0,SW,SH,'#fff4dc');for(let x=0;x<SW;x+=10)R(c,x,0,5,SH,'#fbecc8');
+   ico(c,'gift',30,56,3);ico(c,'present',98,56,3);ptxtC(c,'=',64,26,4,'#d83a3a');ptxtC(c,'GIFT',30,64,2,'#2f8f46');ptxtC(c,'PRESENT',98,64,2,'#2c5aa0')}},
+ nicholas:{cap:['Saint Nicholas','성 니콜라스 · 가난한 사람들을 몰래 도왔어요'],draw(c){sky(c,'#0b1229','#2e3f7c',66);sstars(c,30,23,40);R(c,0,66,SW,18,'#5a6b8f');R(c,0,66,SW,1,'#7a8bb0');
+   drawHouse(c,64,28,56,38,{roof:'#4a3d6a',wall:'#c9b48a',win:[[8,10,10,10],[36,10,10,10]],door:[22,10,14],lights:false});
+   tinyP(c,34,70,{coat:'#b8283a',mitre:true,beard:true});R(c,46,40,1,30,'#c9962a');R(c,44,38,4,3,'#c9962a');ell(c,30,58,4,4,'#a0703f');R(c,29,53,2,2,'#6b4423')},
+   anim(c,t){[[72,38],[100,38]].forEach(([x,y])=>glow(c,x+5,y+5,9,'255,200,110',.45));for(let i=0;i<4;i++){const k=(t*.6+i/4)%1;R(c,30+k*36,56-Math.sin(k*3.14)*18,2,2,'#ffd34d');glow(c,31+k*36,57-Math.sin(k*3.14)*18,4,'255,220,90',.5)}}},
+ netherlands:{cap:['Netherlands · Sinterklaas → Santa Claus','네덜란드: 신터클라스 → 산타클로스'],draw(c){sky(c,'#8fc3ec','#dff0fb',60);R(c,0,60,SW,24,'#6fae5a');R(c,0,70,SW,6,'#4a90d9');
+   for(let y=24;y<64;y++){const hw=5+(y-24)*.2;R(c,30-hw,y,hw*2,1,'#a0703f')}R(c,27,52,6,12,'#5c3a1e');ell(c,30,24,7,5,'#8e3a2e',-1e9,24);flag(c,94,6,'nl',22,14);
+   ptxtC(c,'SINTERKLAAS',84,40,1,'#8e3a2e');ptxtC(c,'>',84,48,1,INK);ptxtC(c,'SANTA CLAUS',84,56,1,'#d83a3a')},
+   anim(c,t){for(let b=0;b<4;b++){const a=t*1.2+b*1.5708;for(let r=3;r<22;r++)R(c,30+Math.cos(a)*r,26+Math.sin(a)*r,2,2,r%4?'#fffaf0':'#8b5a2b')}ell(c,30,26,2,2,INK)}},
+ coins:{cap:['gold coins → stockings','금화가 양말 속으로 쏙!'],draw(c){R(c,0,0,SW,SH,'#9a5638');for(let y=0;y<SH;y+=6){R(c,0,y,SW,1,'#7a4128')}R(c,20,22,88,62,'#a7a0b3');R(c,34,40,60,44,'#2b1d14');ell(c,64,40,30,10,'#2b1d14',-1e9,40);R(c,14,18,100,6,'#5c3a1e');
+   [[32,'#d83a3a'],[56,'#3fa34d'],[80,'#4a90d9']].forEach(([x,col])=>{R(c,x,24,10,4,'#fffaf0');R(c,x+2,28,7,12,col);R(c,x-1,36,10,6,col)})},
+   anim(c,t){fire(c,44,82,40,t);glow(c,64,70,30,'255,140,60',.35);for(let i=0;i<3;i++){const k=(t*.5+i/3)%1;const x=34+i*24;R(c,x+4,-4+k*30,3,3,'#ffd34d');R(c,x+4,-4+k*30,1,1,'#fff6c8');if(k>.85)glow(c,x+5,26,8,'255,220,90',.7)}}},
+ elves:{cap:['elves make toys','요정들이 1년 내내 장난감을 만들어요'],draw(c){R(c,0,0,SW,SH,'#9a5638');for(let y=0;y<50;y+=6)R(c,0,y,SW,1,'#7a4128');R(c,0,50,SW,34,'#6b4423');R(c,10,46,108,6,'#8b5a2b');R(c,10,46,108,1,'#a0703f');
+   R(c,30,30,14,16,'#c98b5a');ell(c,37,28,6,5,'#c98b5a');ell(c,32,24,2,2,'#c98b5a');ell(c,42,24,2,2,'#c98b5a');R(c,35,27,1,1,INK);R(c,38,27,1,1,INK);ell(c,37,36,3,3,'#e6c9a0');
+   R(c,56,36,22,8,'#d83a3a');R(c,58,30,8,6,'#d83a3a');R(c,60,31,4,3,'#6fd3ff');ell(c,60,45,3,3,INK);ell(c,72,45,3,3,INK);R(c,74,32,3,4,'#2b1d14');ico(c,'gift',96,46);ico(c,'present',108,46)},
+   anim(c,t){const h=Math.sin(t*10)>0?0:3;tinyP(c,14,78,{elf:true,coat:'#3fa34d'});R(c,24,60+h,8,2,'#7d8794');R(c,26,62+h,2,6,'#8b5a2b');
+     tinyP(c,84,78,{elf:true,coat:'#2f8f46'});R(c,82,62,3,6,'#d83a3a');const s=(t*3)%1;if(s<.3)ptxt(c,'!',30,52,1,'#ffd34d')}},
+ flight:{cap:['Christmas Eve · a flying sleigh','크리스마스 이브 밤, 순록 썰매를 타고 날아요!'],draw(c){sky(c,'#060a1a','#243566');sstars(c,60,29,70);moon(c,96,20,12);
+   R(c,0,74,SW,10,'#141c38');for(let x=0;x<SW;x+=16){R(c,x,68-(x%3)*2,12,16,'#141c38');R(c,x+4,72-(x%3)*2,2,2,'#ffd76a')}},
+   anim(c,t){glow(c,96,20,26,'255,240,190',.3);const x=((t*22)%180)-40,y=46-x*.12;for(let i=1;i<10;i++)R(c,x-i*3,y+6,1,1,i%2?'#ffd34d':'#fff');
+     R(c,x,y,16,5,'#d83a3a');R(c,x-1,y-3,3,8,'#d83a3a');R(c,x,y+6,18,1,'#ffd34d');R(c,x+3,y-5,6,5,'#d83a3a');R(c,x+4,y-8,4,3,'#fffaf0');
+     for(let r=0;r<3;r++){const rx=x+22+r*11;R(c,rx,y-2,8,4,'#9b6a43');R(c,rx+7,y-5,3,4,'#9b6a43');R(c,rx+1,y+2,1,3,'#7a4f2e');R(c,rx+6,y+2,1,3,'#7a4f2e');R(c,rx+8,y-7,1,2,'#6b4423')}
+     R(c,x+56,y-4,2,2,'#ff4040');glow(c,x+57,y-3,6,'255,70,70',.7)}},
+ chimneydrop:{cap:['down the chimney!','굴뚝으로 쏙! 선물을 놓고 가요'],draw(c){sky(c,'#0b1229','#34477c',60);sstars(c,40,31,50);moon(c,20,18,9);
+   for(let i=0;i<30;i++){R(c,0,54+i,SW,1,i<3?'#fbfdff':(i%4===3?'#7a2f2f':'#9e3a3a'))}R(c,56,30,24,30,'#8e5a45');for(let y=32;y<58;y+=5)R(c,56,y,24,1,'#6e4234');R(c,54,26,28,5,'#5c3a2e');R(c,54,24,28,2,'#fbfdff');
+   ell(c,98,50,9,7,'#a0703f');R(c,96,42,4,3,'#6b4423');ico(c,'gift',92,46);ico(c,'present',104,48)},
+   anim(c,t){const b=Math.round(Math.sin(t*3)*2);R(c,62,14+b,5,12,'#d83a3a');R(c,70,14-b,5,12,'#d83a3a');R(c,61,10+b,7,5,'#2b1d14');R(c,69,10-b,7,5,'#2b1d14');R(c,61,22+b,7,2,'#fffaf0');R(c,69,22-b,7,2,'#fffaf0');
+     glow(c,20,18,22,'255,240,190',.3)}},
+};
+function tri(c,x1,y1,x2,y2,x3,y3,col){c.fillStyle=col;const mnx=Math.floor(Math.min(x1,x2,x3)),mxx=Math.ceil(Math.max(x1,x2,x3)),mny=Math.floor(Math.min(y1,y2,y3)),mxy=Math.ceil(Math.max(y1,y2,y3));
+  const e=(ax,ay,bx,by,px,py)=>(bx-ax)*(py-ay)-(by-ay)*(px-ax);for(let y=mny;y<=mxy;y++)for(let x=mnx;x<=mxx;x++){const a=e(x1,y1,x2,y2,x+.5,y+.5),b=e(x2,y2,x3,y3,x+.5,y+.5),d=e(x3,y3,x1,y1,x+.5,y+.5);if((a>=0&&b>=0&&d>=0)||(a<=0&&b<=0&&d<=0))c.fillRect(x,y,1,1)}}
+const SLC={};
+function drawSlide(c,id,t){const S0=SLIDES[id];if(!S0)return;let cv=SLC[id];if(!cv){cv=document.createElement('canvas');cv.width=SW;cv.height=SH;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;S0.draw(x);SLC[id]=cv}
+  c.imageSmoothingEnabled=false;c.clearRect(0,0,SW,SH);c.drawImage(cv,0,0);if(S0.anim){c.save();c.beginPath();c.rect(0,0,SW,SH);c.clip();S0.anim(c,t);c.restore()}}
 
 
 /* =========================================================
@@ -720,13 +976,13 @@ const OPENING=[
 const STATIONS={
  tree:{label:['Tree Square','트리 광장'],script:[
   {scene:'tree',who:'grandma',en:'Hello, {name}!\nLook at this big Christmas tree!',ko:'안녕, {name}! 이 커다란 크리스마스트리 좀 보렴!'},
-  {who:'grandma',en:'Christmas = Christ + mass.',ko:'Christmas는 Christ(그리스도)와 mass(미사, 예배)가 합쳐진 말이란다.'},
-  {who:'grandma',en:'On December 25th,\npeople celebrate the birth of Jesus.',ko:'12월 25일은 예수님의 탄생을 기념하는 날이야.'},
-  {who:'grandma',en:'December 24th is Christmas Eve.\n"Eve" means "the night before."',ko:'12월 24일은 크리스마스 이브야. eve는 \'전날 밤\'이라는 뜻이란다.'},
-  {who:'grandma',en:'The Christmas tree started in Germany\nabout 500 years ago.',ko:'크리스마스트리 풍습은 약 500년 전 독일에서 시작되었단다.'},
-  {who:'grandma',en:'Long ago, people put real candles on trees.\nNow we use lights!',ko:'옛날에는 트리에 진짜 양초를 달았지만, 지금은 전구를 단단다.'},
-  {who:'grandma',en:'We put a star or an angel\non the top of the tree.',ko:'트리 꼭대기에는 별이나 천사를 올려. 별은 아기 예수가 태어난 곳을 알려 준 \'베들레헴의 별\'을 뜻한단다.'},
-  {who:'grandma',en:'Children open an Advent calendar\nfrom December 1st to 24th.',ko:'아이들은 12월 1일부터 24일까지 어드벤트 캘린더(Advent calendar)를 하루에 한 칸씩 열어. 크리스마스까지 남은 날을 세는 달력이지.'},
+  {who:'grandma',pic:'church',en:'Christmas = Christ + mass.',ko:'Christmas는 Christ(그리스도)와 mass(미사, 예배)가 합쳐진 말이란다.'},
+  {who:'grandma',pic:'dec25',en:'On December 25th,\npeople celebrate the birth of Jesus.',ko:'12월 25일은 예수님의 탄생을 기념하는 날이야.'},
+  {who:'grandma',pic:'eve',en:'December 24th is Christmas Eve.\n"Eve" means "the night before."',ko:'12월 24일은 크리스마스 이브야. eve는 \'전날 밤\'이라는 뜻이란다.'},
+  {who:'grandma',pic:'germany',en:'The Christmas tree started in Germany\nabout 500 years ago.',ko:'크리스마스트리 풍습은 약 500년 전 독일에서 시작되었단다.'},
+  {who:'grandma',pic:'candles',en:'Long ago, people put real candles on trees.\nNow we use lights!',ko:'옛날에는 트리에 진짜 양초를 달았지만, 지금은 전구를 단단다.'},
+  {who:'grandma',pic:'treetop',en:'We put a star or an angel\non the top of the tree.',ko:'트리 꼭대기에는 별이나 천사를 올려. 별은 아기 예수가 태어난 곳을 알려 준 \'베들레헴의 별\'을 뜻한단다.'},
+  {who:'grandma',pic:'advent',en:'Children open an Advent calendar\nfrom December 1st to 24th.',ko:'아이들은 12월 1일부터 24일까지 어드벤트 캘린더(Advent calendar)를 하루에 한 칸씩 열어. 크리스마스까지 남은 날을 세는 달력이지.'},
   {who:'grandma',en:'Let\'s learn tree words!',ko:'트리와 관련된 단어들을 배워 보자!'},
   {cards:['tree','star','ornament','light','bell','candle','angel','calendar']},
   {who:'grandma',en:'Now, quiz time!',ko:'이제 퀴즈 시간이야!'},
@@ -738,12 +994,12 @@ const STATIONS={
   {gift:'tree'}]},
  wreath:{label:['Wreath Shop','리스 공방'],script:[
   {scene:'wreath',who:'florist',en:'Hi, {name}!\nWelcome to my wreath shop!',ko:'안녕, {name}! 리스 공방에 온 걸 환영해!'},
-  {who:'florist',en:'A wreath is a ring of green leaves.\nWe hang it on the door.',ko:'리스(wreath)는 초록 잎을 동그랗게 엮은 장식이야. 보통 문(door)에 걸어 두지.'},
-  {who:'florist',en:'A circle has no end.\nSo a wreath means "forever."',ko:'동그라미는 끝이 없지? 그래서 리스는 \'영원\'을 뜻해.'},
-  {who:'florist',en:'Evergreen leaves stay green in winter.\nThey mean "life."',ko:'늘 푸른(evergreen) 잎은 추운 겨울에도 초록색이라 \'생명\'을 뜻한대.'},
-  {who:'florist',en:'Some families make an Advent wreath\nwith 4 candles.',ko:'초 4개를 꽂은 대림절 리스(Advent wreath)를 만드는 가족도 있어. 크리스마스 전 4주 동안 일요일마다 초를 하나씩 켜지.'},
-  {who:'florist',en:'This red flower is a poinsettia.\nIt came from Mexico.',ko:'이 빨간 꽃은 포인세티아(poinsettia)야. 멕시코에서 온 꽃이래.'},
-  {who:'florist',en:'People also hang mistletoe\nover the door.',ko:'문 위에 겨우살이(mistletoe)를 걸어 두기도 해. 오래전부터 특별한 식물로 여겨졌대.'},
+  {who:'florist',pic:'wreathdoor',en:'A wreath is a ring of green leaves.\nWe hang it on the door.',ko:'리스(wreath)는 초록 잎을 동그랗게 엮은 장식이야. 보통 문(door)에 걸어 두지.'},
+  {who:'florist',pic:'circle',en:'A circle has no end.\nSo a wreath means "forever."',ko:'동그라미는 끝이 없지? 그래서 리스는 \'영원\'을 뜻해.'},
+  {who:'florist',pic:'evergreen',en:'Evergreen leaves stay green in winter.\nThey mean "life."',ko:'늘 푸른(evergreen) 잎은 추운 겨울에도 초록색이라 \'생명\'을 뜻한대.'},
+  {who:'florist',pic:'adventwreath',en:'Some families make an Advent wreath\nwith 4 candles.',ko:'초 4개를 꽂은 대림절 리스(Advent wreath)를 만드는 가족도 있어. 크리스마스 전 4주 동안 일요일마다 초를 하나씩 켜지.'},
+  {who:'florist',pic:'mexico',en:'This red flower is a poinsettia.\nIt came from Mexico.',ko:'이 빨간 꽃은 포인세티아(poinsettia)야. 멕시코에서 온 꽃이래.'},
+  {who:'florist',pic:'mistletoe',en:'People also hang mistletoe\nover the door.',ko:'문 위에 겨우살이(mistletoe)를 걸어 두기도 해. 오래전부터 특별한 식물로 여겨졌대.'},
   {who:'florist',en:'Let\'s learn wreath words!',ko:'리스와 장식 단어를 배워 보자!'},
   {cards:['wreath','ribbon','bow','pinecone','holly','berry','door','poinsettia','mistletoe']},
   {who:'florist',en:'Now, let\'s decorate a wreath!\nListen and choose.',ko:'이제 리스를 꾸며 보자! 잘 듣고 골라 줘.'},
@@ -759,14 +1015,14 @@ const STATIONS={
   {gift:'wreath'}]},
  cookie:{label:['Cookie Shop','쿠키 가게'],script:[
   {scene:'cookie',who:'baker',en:'Welcome, {name}!\nDo you smell the gingerbread cookies?',ko:'어서 와요, {name}! 진저브레드 쿠키 냄새 나죠?'},
-  {who:'baker',en:'People make gingerbread houses\nat Christmas, too!',ko:'크리스마스에는 진저브레드로 과자 집도 만들어요!'},
-  {who:'baker',en:'Children leave milk and cookies for Santa.\nAnd carrots for the reindeer!',ko:'아이들은 산타를 위해 우유와 쿠키를, 순록을 위해 당근을 놓아 둬요!'},
-  {who:'baker',en:'In the UK and the USA, many families\neat turkey for Christmas dinner.',ko:'영국과 미국에서는 크리스마스 저녁으로 칠면조(turkey)를 먹는 가족이 많아요.'},
-  {who:'baker',en:'In Australia, Christmas is in summer!\nPeople go to the beach.',ko:'호주는 크리스마스가 한여름이에요! 바닷가에 놀러 가기도 하죠.'},
-  {who:'baker',en:'In the UK, people pull Christmas crackers.\nPop! A paper crown comes out.',ko:'영국에서는 크리스마스 크래커를 양쪽에서 당겨 \'펑!\' 터뜨려요. 안에서 종이 왕관과 작은 선물이 나와요.'},
-  {who:'baker',en:'In Japan, many families eat chicken.\nIn Italy, people eat panettone bread.',ko:'일본에서는 치킨을 먹는 가족이 많고, 이탈리아에서는 파네토네라는 빵을 먹어요.'},
-  {who:'baker',en:'In Mexico, children break a piñata\nfull of candy!',ko:'멕시코에서는 아이들이 사탕이 가득 든 피냐타를 깨뜨려요!'},
-  {who:'baker',en:'It\'s cold outside!\nWear your mittens and scarf.',ko:'밖은 추워요! 벙어리장갑과 목도리를 꼭 하세요.'},
+  {who:'baker',pic:'ginghouse',en:'People make gingerbread houses\nat Christmas, too!',ko:'크리스마스에는 진저브레드로 과자 집도 만들어요!'},
+  {who:'baker',pic:'milkcookies',en:'Children leave milk and cookies for Santa.\nAnd carrots for the reindeer!',ko:'아이들은 산타를 위해 우유와 쿠키를, 순록을 위해 당근을 놓아 둬요!'},
+  {who:'baker',pic:'turkeydinner',en:'In the UK and the USA, many families\neat turkey for Christmas dinner.',ko:'영국과 미국에서는 크리스마스 저녁으로 칠면조(turkey)를 먹는 가족이 많아요.'},
+  {who:'baker',pic:'australia',en:'In Australia, Christmas is in summer!\nPeople go to the beach.',ko:'호주는 크리스마스가 한여름이에요! 바닷가에 놀러 가기도 하죠.'},
+  {who:'baker',pic:'cracker',en:'In the UK, people pull Christmas crackers.\nPop! A paper crown comes out.',ko:'영국에서는 크리스마스 크래커를 양쪽에서 당겨 \'펑!\' 터뜨려요. 안에서 종이 왕관과 작은 선물이 나와요.'},
+  {who:'baker',pic:'japanitaly',en:'In Japan, many families eat chicken.\nIn Italy, people eat panettone bread.',ko:'일본에서는 치킨을 먹는 가족이 많고, 이탈리아에서는 파네토네라는 빵을 먹어요.'},
+  {who:'baker',pic:'pinata',en:'In Mexico, children break a piñata\nfull of candy!',ko:'멕시코에서는 아이들이 사탕이 가득 든 피냐타를 깨뜨려요!'},
+  {who:'baker',pic:'winterwear',en:'It\'s cold outside!\nWear your mittens and scarf.',ko:'밖은 추워요! 벙어리장갑과 목도리를 꼭 하세요.'},
   {who:'baker',en:'Let\'s learn winter words!',ko:'겨울과 음식 단어를 배워 봐요!'},
   {cards:['cookie','gingerbread','candycane','hotchoc','turkey','snowman','snowflake','mittens','scarf']},
   {who:'baker',en:'Quiz time!',ko:'퀴즈 시간!'},
@@ -778,14 +1034,14 @@ const STATIONS={
   {gift:'cookie'}]},
  post:{label:['Post Office','우체국'],script:[
   {scene:'post',who:'postman',en:'Hi, {name}!\nPeople send many cards at Christmas.',ko:'안녕, {name}! 크리스마스엔 카드를 많이 보내서 우체국이 정말 바빠!'},
-  {who:'postman',en:'The first Christmas card was made\nin England in 1843.',ko:'최초의 크리스마스카드는 1843년 영국에서 만들어졌어.'},
-  {who:'postman',en:'Children write letters to Santa.\nSanta lives at the North Pole!',ko:'아이들은 산타에게 편지를 써. 산타는 북극(North Pole)에 산대!'},
-  {who:'postman',en:'People sing Christmas carols,\nlike "Jingle Bells" and "Silent Night."',ko:'사람들은 \'징글벨\', \'고요한 밤 거룩한 밤\' 같은 캐럴(carol)을 불러.'},
-  {who:'postman',en:'"Silent Night" was first sung\nin Austria in 1818.',ko:'\'고요한 밤 거룩한 밤\'은 1818년 오스트리아에서 처음 불렸어.'},
+  {who:'postman',pic:'firstcard',en:'The first Christmas card was made\nin England in 1843.',ko:'최초의 크리스마스카드는 1843년 영국에서 만들어졌어.'},
+  {who:'postman',pic:'northpole',en:'Children write letters to Santa.\nSanta lives at the North Pole!',ko:'아이들은 산타에게 편지를 써. 산타는 북극(North Pole)에 산대!'},
+  {who:'postman',pic:'carolers',en:'People sing Christmas carols,\nlike "Jingle Bells" and "Silent Night."',ko:'사람들은 \'징글벨\', \'고요한 밤 거룩한 밤\' 같은 캐럴(carol)을 불러.'},
+  {who:'postman',pic:'austria',en:'"Silent Night" was first sung\nin Austria in 1818.',ko:'\'고요한 밤 거룩한 밤\'은 1818년 오스트리아에서 처음 불렸어.'},
   {who:'postman',en:'Let\'s learn greetings for cards!',ko:'카드에 쓰는 영어 인사말을 배워 보자. 친구에게 직접 써 봐도 좋아!'},
   {cards:['merry','holidays','newyear','thanks','gift','present','carol']},
-  {who:'postman',en:'"Happy Holidays!" celebrates\nChristmas and New Year together.',ko:'\'Happy Holidays!\'는 크리스마스와 새해를 함께 축하하는 인사야.'},
-  {who:'postman',en:'And "gift" and "present"\nmean the same thing!',ko:'그리고 gift와 present는 둘 다 \'선물\'이라는 뜻이야!'},
+  {who:'postman',pic:'holidays',en:'"Happy Holidays!" celebrates\nChristmas and New Year together.',ko:'\'Happy Holidays!\'는 크리스마스와 새해를 함께 축하하는 인사야.'},
+  {who:'postman',pic:'giftpresent',en:'And "gift" and "present"\nmean the same thing!',ko:'그리고 gift와 present는 둘 다 \'선물\'이라는 뜻이야!'},
   {quiz:{en:'Complete the card!\nMerry ________!',ko:'크리스마스 카드 인사말을 완성해 봐!',choices:['Christmas','New Year','gift'],answer:0,hint:'Merry 뒤에는 오늘의 주인공인 날이 와!'}},
   {quiz:{en:'Your friend gives you a gift.\nWhat do you say?',ko:'친구가 선물을 줬어요. 뭐라고 말할까요?',choices:['Thank you for the gift!','Happy New Year!','Good night!'],answer:0,hint:'Thank you = 고마워!'}},
   {quiz:{en:'Where does Santa live?',ko:'산타는 어디에 살까?',choices:['the North Pole|북극','the South Pole|남극','the moon|달'],answer:0,hint:'아이들이 편지를 보내는 곳! 아주 추운 북쪽이야.'}},
@@ -794,12 +1050,12 @@ const STATIONS={
   {gift:'post'}]},
  workshop:{label:['Santa\'s Workshop','산타 작업장'],script:[
   {scene:'workshop',who:'santa',en:'Ho ho ho! You have 4 gifts, {name}!\nWelcome to my workshop!',ko:'호호호! 선물 4개를 다 모아 왔구나, {name}! 내 작업장에 온 걸 환영한다!'},
-  {who:'santa',en:'Long ago, Saint Nicholas helped\npoor people in secret.',ko:'아주 오래전, 성 니콜라스(Saint Nicholas)는 가난한 사람들을 몰래 도왔단다.'},
-  {who:'santa',en:'In the Netherlands, he was called "Sinterklaas."\nThat name became "Santa Claus"!',ko:'네덜란드에서는 그를 \'신터클라스\'라고 불렀고, 그 이름이 \'산타클로스\'가 되었지!'},
-  {who:'santa',en:'His gold coins fell into stockings.\nSo we hang stockings by the fireplace!',ko:'그가 몰래 던진 금화가 벽난로 옆 양말 속에 쏙 들어갔다는 이야기가 있단다. 그래서 벽난로 옆에 양말을 걸어 두지!'},
-  {who:'santa',en:'My elves make toys all year\nat the North Pole.',ko:'요정(elf)들은 북극에서 1년 내내 장난감을 만든단다.'},
-  {who:'santa',en:'On Christmas Eve,\nI fly in my sleigh with my reindeer.',ko:'크리스마스 이브 밤, 나는 순록(reindeer)들과 썰매(sleigh)를 타고 날아가지.'},
-  {who:'santa',en:'I come down the chimney\nand put gifts in your stocking!',ko:'굴뚝(chimney)으로 내려가서 양말 속에 선물을 넣어 둔단다!'},
+  {who:'santa',pic:'nicholas',en:'Long ago, Saint Nicholas helped\npoor people in secret.',ko:'아주 오래전, 성 니콜라스(Saint Nicholas)는 가난한 사람들을 몰래 도왔단다.'},
+  {who:'santa',pic:'netherlands',en:'In the Netherlands, he was called "Sinterklaas."\nThat name became "Santa Claus"!',ko:'네덜란드에서는 그를 \'신터클라스\'라고 불렀고, 그 이름이 \'산타클로스\'가 되었지!'},
+  {who:'santa',pic:'coins',en:'His gold coins fell into stockings.\nSo we hang stockings by the fireplace!',ko:'그가 몰래 던진 금화가 벽난로 옆 양말 속에 쏙 들어갔다는 이야기가 있단다. 그래서 벽난로 옆에 양말을 걸어 두지!'},
+  {who:'santa',pic:'elves',en:'My elves make toys all year\nat the North Pole.',ko:'요정(elf)들은 북극에서 1년 내내 장난감을 만든단다.'},
+  {who:'santa',pic:'flight',en:'On Christmas Eve,\nI fly in my sleigh with my reindeer.',ko:'크리스마스 이브 밤, 나는 순록(reindeer)들과 썰매(sleigh)를 타고 날아가지.'},
+  {who:'santa',pic:'chimneydrop',en:'I come down the chimney\nand put gifts in your stocking!',ko:'굴뚝(chimney)으로 내려가서 양말 속에 선물을 넣어 둔단다!'},
   {who:'santa',en:'Let\'s learn my friends\' names!',ko:'내 친구들과 물건들의 이름을 배워 보자!'},
   {cards:['santa','reindeer','sleigh','elf','chimney','stocking','sack','fireplace']},
   {who:'santa',en:'This is the FINAL quiz!\nHo ho ho!',ko:'이제 마지막 퀴즈다! 호호호!'},
@@ -848,6 +1104,9 @@ function speak(text){try{if(!window.speechSynthesis)return;const u=new SpeechSyn
    게임 진행
    ========================================================= */
 const $=id=>document.getElementById(id);
+const slideCv=$('slideCv'),slctx=slideCv.getContext('2d');let curSlide=null;
+function setSlide(id){if(id===curSlide)return;curSlide=id||null;const el=$('slide');if(!curSlide){el.classList.remove('on');return}
+  const[en,ko]=SLIDES[id].cap;$('scap').innerHTML=esc(en)+`<small>${esc(ko)}</small>`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
 const panel=$('panel'),stage=$('stage'),sctx=stage.getContext('2d'),tcv=$('titleCanvas'),tctx=tcv.getContext('2d');
 const S={};let screen='title',scene='night',SCRIPT=[],IDX=0,mode='',typing=null,onTap=null;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -865,18 +1124,18 @@ function updateHud(){$('giftSlots').innerHTML=GIFT_KEYS.map(k=>`<img src="${icon
 function learn(k){if(!S.words.includes(k)){S.words.push(k);updateHud()}}
 
 function run(steps){SCRIPT=steps;IDX=0;step()}
-function step(){const s=SCRIPT[IDX++];if(!s)return;if(s.scene)setScene(s.scene);
+function step(){const s=SCRIPT[IDX++];if(!s)return;if(s.scene)setScene(s.scene);setSlide(s.en!==undefined&&!s.quiz?s.pic:null);
   $('skipBtn').style.display=s.en!==undefined&&!s.quiz?'block':'none';
   if(s.ending)return run(ENDING);
-  if(s.quiz)return s.quiz.type==='order'?orderQuiz(s.quiz):quiz(s.quiz);if(s.en!==undefined)return say(WHO[s.who]||'',fill(s.en),fill(s.ko));
+  if(s.quiz)return s.quiz.type==='order'?orderQuiz(s.quiz):quiz(s.quiz);if(s.en!==undefined)return say(WHO[s.who]||'',fill(s.en),fill(s.ko),{key:s.who});
   if(s.cards)return cards(s.cards);if(s.wreathGame)return wreathGame(s.wreathGame);if(s.gift)return giveGift(s.gift);if(s.map)return goMap();if(s.result)return result()}
 function skip(){sfx.click();while(SCRIPT[IDX]&&SCRIPT[IDX].en!==undefined&&!SCRIPT[IDX].quiz){if(SCRIPT[IDX].scene)setScene(SCRIPT[IDX].scene);IDX++}stopType();step()}
-function stopType(){if(typing){clearInterval(typing);typing=null}}
-function say(who,en,ko,{noAdvance=false}={}){mode='say';panel.style.cursor=noAdvance?'default':'pointer';
+function stopType(){if(typing){clearInterval(typing);typing=null}S.typing=false}
+function say(who,en,ko,{noAdvance=false,key=''}={}){S.talker=key;mode='say';panel.style.cursor=noAdvance?'default':'pointer';
   panel.innerHTML=`<div class="nametag">${esc(who)}</div><div class="en1" id="pt"></div><div class="ko1 hide" id="pk">${hl(ko)}</div><div class="more" id="more" style="display:none">▼</div>`;
   const pt=$('pt'),pk=$('pk');let n=0;stopType();
   const done=()=>{stopType();pt.textContent=en;pk.classList.remove('hide');if(!noAdvance)$('more').style.display='block'};
-  typing=setInterval(()=>{n++;pt.textContent=en.slice(0,n);if(n%2)sfx.blip();if(n>=en.length)done()},30);
+  S.typing=true;typing=setInterval(()=>{n++;pt.textContent=en.slice(0,n);if(n%2)sfx.blip();if(n>=en.length)done()},30);
   onTap=noAdvance?null:()=>{if(typing)done();else{sfx.click();step()}}}
 panel.addEventListener('click',()=>{if(mode==='say'&&onTap)onTap()});
 stage.addEventListener('click',()=>{if(mode==='say'&&onTap&&scene!=='map')onTap()});
@@ -917,7 +1176,7 @@ function wreathGame(rounds){S.wreathOn=true;S.wreathPlaced=[];let r=0;
       if(k===R0.item){mode='quizdone';if(tries===0)S.first++;b.classList.add('ok');sfx.ok();S.wreathPlaced.push(k);S.sparkT=performance.now();
         $('fb').className='fb good';$('fb').innerHTML=(tries===0?'Great! ⭐ ':'Good! ')+esc(W[k][0])+' = '+esc(W[k][1]);setTimeout(()=>{r++;if(r<rounds.length)draw();else step()},1400)}
       else{tries++;b.classList.add('no','shake');sfx.no();$('fb').className='fb';$('fb').innerHTML='Try again! · 💡 힌트: '+hl(R0.hint)}})};draw()}
-function giveGift(k){mode='gift';onTap=null;S.gifts[k]=true;updateHud();save();sfx.gift();const n=giftCount(),last=n>=4;
+function giveGift(k){setSlide(null);mode='gift';onTap=null;S.gifts[k]=true;updateHud();save();sfx.gift();const n=giftCount(),last=n>=4;
   const ov=$('overlay');ov.innerHTML=`<div class="giftbox"><img src="${iconURL('gift')}" alt=""><h2>You got a gift! 🎁</h2><div>선물 획득!</div><p>GIFTS <b>${n}</b> / 4</p>
     <button class="btn small" id="backBtn">${last?"TO SANTA'S WORKSHOP ▶<small>산타 작업장으로!</small>":'MAP ▶<small>지도로 돌아가기</small>'}</button></div>`;
   ov.classList.add('on');panel.innerHTML='<div class="en1" style="text-align:center">🎉 Congratulations!</div><div class="ko1" style="text-align:center">축하해!</div>';
@@ -928,7 +1187,7 @@ function buildSpots(){$('spots').innerHTML=Object.entries(SPOTS).map(([k,s])=>{c
 function refreshSpots(){const all=giftCount()>=4;$('spots').querySelectorAll('.spot').forEach(b=>{const k=b.dataset.k,[en,ko]=STATIONS[k].label,lock=k==='workshop'&&!all;
   b.classList.toggle('done',!!S.gifts[k]);b.classList.toggle('lock',lock);b.classList.toggle('pulse',k==='workshop'&&all);
   b.querySelector('.lab').innerHTML=(S.gifts[k]?'✔ ':'')+(lock?'🔒 ':'')+esc(en)+`<small>${esc(ko)}</small>`})}
-function goMap(){setScene('map');refreshSpots();updateHud();$('skipBtn').style.display='none';const n=giftCount();
+function goMap(){setScene('map');setSlide(null);refreshSpots();updateHud();$('skipBtn').style.display='none';const n=giftCount();
   if(n===0)say(WHO.rudolph,'Click a place you want to visit!','가고 싶은 곳을 눌러 봐! 4곳에서 선물 4개를 모으면 산타 작업장이 열려.',{noAdvance:true});
   else if(n>=4)say(WHO.rudolph,"We have 4 gifts!\nLet's go to Santa's Workshop!",'선물 4개를 다 모았어! 맨 위 산타 작업장으로 가자!',{noAdvance:true});
   else say(WHO.rudolph,`Great! We have ${n} gift${n>1?'s':''}.\nLet's go to a new place!`,`좋아! 선물 ${n}개! 아직 안 가 본 곳을 눌러 봐.`,{noAdvance:true});mode='map'}
@@ -968,7 +1227,7 @@ function fitTitle(){const w=Math.max(220,Math.min(720,Math.round(240*innerWidth/
 addEventListener('resize',fitTitle);fitTitle();
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
-  if(screen==='title')drawScene(tctx,'title',t,dt);else drawScene(sctx,scene,t,dt);requestAnimationFrame(loop)}
+  if(screen==='title')drawScene(tctx,'title',t,dt);else{drawScene(sctx,scene,t,dt);if(curSlide)drawSlide(slctx,curSlide,t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>
